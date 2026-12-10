@@ -58,6 +58,15 @@ describe('SpoonCard front', () => {
     expect(photo).toHaveStyle({ display: 'none' });
   });
 
+  it("shows the next pub's photo after one that failed", () => {
+    const { container, rerender } = render(<SpoonCard {...props()} />);
+    fireEvent.error(container.querySelector('img')!);
+    // The viewer steps to another pub, reusing the same card
+    rerender(<SpoonCard {...props({ name: 'The Hedley Verity', photoUrl: '/images/1786.webp' })} />);
+    expect(container.querySelector('img')).toHaveAttribute('src', '/images/1786.webp');
+    expect(container.querySelector('img')).not.toHaveStyle({ display: 'none' });
+  });
+
   it('for an unvisited pub, says so and has no badge', () => {
     const { container } = render(
       <SpoonCard {...props({ visited: false, visitCount: 0, date: null, rating: -1 })} />,

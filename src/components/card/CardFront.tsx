@@ -47,6 +47,9 @@ export const CardFront = ({
       {/* Without a photo the dotted placeholder below shows instead */}
       {photoUrl && (
         <img
+          // A new element for each photo, so one that failed (and was hidden)
+          // doesn't hide the next pub's photo when the card is reused
+          key={photoUrl}
           src={photoUrl}
           // Decorative: the pub's name is in the heading just above
           alt=""
