@@ -42,4 +42,19 @@ describe('useIncomingCrawl', () => {
     expect(result.current.code).toBe('SC1.xyz');
     unmount();
   });
+
+  it('ignores a malformed link rather than throwing', () => {
+    vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true);
+    let open: (event: { url: string }) => void = () => {};
+    vi.mocked(App.addListener).mockImplementation(((_: string, listener: typeof open) => {
+      open = listener;
+      return Promise.resolve({ remove: vi.fn() });
+    }) as unknown as typeof App.addListener);
+    const { result } = renderHook(() => useIncomingCrawl());
+    // Any app can open the app with a link like this; % starts a bad escape
+    expect(() => act(() => open({ url: 'spoonscollector://crawl/%E0%A4%A' }))).not.toThrow();
+    expect(result.current.code).toBeNull();
+    act(() => open({ url: 'spoonscollector://crawl/SC1.abc%' }));
+    expect(result.current.code).toBe('SC1.abc');
+  });
 });

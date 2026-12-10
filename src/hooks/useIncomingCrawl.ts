@@ -21,7 +21,8 @@ export const useIncomingCrawl = (): UseIncomingCrawlResult => {
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     const listener = App.addListener('appUrlOpen', ({ url }) => {
-      const found = findCrawlCode(decodeURIComponent(url));
+      // Crawl codes never need decoding, and decoding a malformed link would throw
+      const found = findCrawlCode(url);
       if (found) setCode(found);
     });
     return (): void => {
