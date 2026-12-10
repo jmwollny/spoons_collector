@@ -23,14 +23,21 @@ const listeners = new Set<() => void>();
 // Changes whenever any history loads or fails, for useSyncExternalStore
 let version = 0;
 
-const stored = (): Record<string, string> => {
-  if (!histories) {
-    try {
-      histories = JSON.parse(window.localStorage.getItem(storageKey) ?? '{}') as Record<string, string>;
-    } catch {
-      histories = {};
-    }
+/** The histories kept on the device, leaving out anything unreadable */
+const readStored = (): Record<string, string> => {
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(storageKey) ?? '{}');
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
+    return Object.fromEntries(
+      Object.entries(parsed).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+    );
+  } catch {
+    return {};
   }
+};
+
+const stored = (): Record<string, string> => {
+  histories ??= readStored();
   return histories;
 };
 
@@ -54,6 +61,9 @@ const load = async (historyId: number): Promise<void> => {
     if (!response.ok) throw new Error(`Status ${response.status}`);
     const { excerpt } = (await response.json()) as { excerpt?: { rendered?: unknown } };
     const text = typeof excerpt?.rendered === 'string' ? htmlToText(excerpt.rendered) : '';
+    // Kept, it would show as an empty history for good; as a failure, it's
+    // tried again next time
+    if (!text) throw new Error('No history in the answer');
     stored()[historyId] = text;
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(stored()));
@@ -68,9 +78,11 @@ const load = async (historyId: number): Promise<void> => {
   }
 };
 
-const subscribe = (listener: () => void): () => boolean => {
+const subscribe = (listener: () => void): (() => void) => {
   listeners.add(listener);
-  return (): boolean => listeners.delete(listener);
+  return (): void => {
+    listeners.delete(listener);
+  };
 };
 const getVersion = (): number => version;
 

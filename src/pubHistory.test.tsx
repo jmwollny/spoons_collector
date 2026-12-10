@@ -72,6 +72,26 @@ describe('usePubHistory', () => {
     await waitFor(() => expect(result.current.status).toBe('failed'));
   });
 
+  it('treats an answer with no excerpt, or an empty one, as a failure, not an empty history', async () => {
+    for (const body of [{}, { excerpt: {} }, { excerpt: { rendered: '<p> </p>' } }]) {
+      resetPubHistories();
+      vi.mocked(fetch).mockResolvedValue(answer(body));
+      const { result, unmount } = renderHook(() => usePubHistory(shareablePub, true, true));
+      await waitFor(() => expect(result.current.status).toBe('failed'));
+      unmount();
+    }
+    // Nothing was kept, so it's loaded again next time
+    expect(window.localStorage.getItem('spoons-collector-pub-histories')).toBeNull();
+  });
+
+  it('copes with stored histories that are unreadable', () => {
+    for (const stored of ['null', '[1,2]', '"text"', '{not json', '{"1352": 7}']) {
+      window.localStorage.setItem('spoons-collector-pub-histories', stored);
+      resetPubHistories();
+      expect(pubHistoryNow(shareablePub, true)).toEqual({ text: '', status: 'loading' });
+    }
+  });
+
   it('has nothing to load for a pub without a history on the site', () => {
     const { result } = renderHook(() => usePubHistory({ history: '', historyId: null }, true, true));
     expect(result.current).toEqual({ text: '', status: 'ready' });
