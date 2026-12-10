@@ -53,7 +53,7 @@ export const Modal = ({
         {closeLabel ? (
           <div className="visit-form-modal-header">
             {heading}
-            <button type="button" className="visit-form-close" onClick={onClose}>
+            <button type="button" className="button-secondary" onClick={onClose}>
               {closeLabel}
             </button>
           </div>

@@ -124,7 +124,7 @@ export const VisitForm = ({
       />
 
       {error && (
-        <p className="near-me-error" role="alert">
+        <p className="visit-form-error" role="alert">
           {error}
         </p>
       )}

@@ -280,7 +280,8 @@
   flex: 0 1 150px;
 }
 
-.visit-form-close {
+/* The app's secondary button: Cancel, Close, Show route and the like */
+.button-secondary {
   border: none;
   border-radius: 999px;
   padding: 0.7rem 1rem;
@@ -324,11 +325,6 @@
 
 .visit-form-modal-header h2 {
   margin: 0;
-}
-
-.visit-form-close {
-  background: #f1f5f9;
-  color: #334155;
 }
 
 /* 🌟 UPDATED: Expanded map height dimensions */
@@ -607,7 +603,7 @@
   gap: 0.5rem;
 }
 
-.visit-history-actions .visit-form-close {
+.visit-history-actions .button-secondary {
   padding: 0.45rem 0.85rem;
 }
 
@@ -621,13 +617,13 @@
   color: #b91c1c;
 }
 
-.map-selector-actions .visit-form-close:disabled {
+.map-selector-actions .button-secondary:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-/* Nudge to back up visits that aren't in a backup */
-.backup-reminder {
+/* A note across the page: the backup reminder, a new version */
+.banner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -641,22 +637,22 @@
   color: #78350f;
 }
 
-.backup-reminder p {
+.banner p {
   flex: 1 1 16rem;
   margin: 0;
 }
 
-.backup-reminder .backup-reminder-error {
+.banner .banner-error {
   flex-basis: 100%;
   color: #b91c1c;
 }
 
-.backup-reminder-actions {
+.banner-actions {
   display: flex;
   gap: 0.5rem;
 }
 
-.backup-reminder-now {
+.banner-action {
   padding: 0.6rem 1rem;
   border: none;
   border-radius: 999px;
@@ -667,11 +663,11 @@
   cursor: pointer;
 }
 
-a.backup-reminder-now {
+a.banner-action {
   text-decoration: none;
 }
 
-.backup-reminder-now:disabled {
+.banner-action:disabled {
   opacity: 0.7;
   cursor: progress;
 }

@@ -107,22 +107,22 @@ export const CrawlPanel = ({
         </div>
         <div className="crawl-panel-actions">
           {isFocused ? (
-            <button type="button" className="visit-form-close" onClick={onBrowse}>
+            <button type="button" className="button-secondary" onClick={onBrowse}>
               Browse all pubs
             </button>
           ) : (
-            <button type="button" className="visit-form-close crawl-back-button" onClick={onBackToCrawl}>
+            <button type="button" className="button-secondary crawl-back-button" onClick={onBackToCrawl}>
               Back to crawl
             </button>
           )}
-          <button type="button" className="visit-form-close" onClick={onShowRoute}>
+          <button type="button" className="button-secondary" onClick={onShowRoute}>
             Show route
           </button>
-          <button type="button" className="visit-form-close" onClick={() => void share()}>
+          <button type="button" className="button-secondary" onClick={() => void share()}>
             Share
           </button>
           {!summary.isComplete && (
-            <button type="button" className="visit-form-close" onClick={onEnd}>
+            <button type="button" className="button-secondary" onClick={onEnd}>
               End
             </button>
           )}

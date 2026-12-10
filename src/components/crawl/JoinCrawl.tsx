@@ -46,7 +46,7 @@ export const JoinCrawl = ({ locations, visitedIds, today, onJoin }: JoinCrawlPro
             {error}
           </p>
         )}
-        <button type="button" className="visit-form-close" onClick={join} disabled={!text.trim()}>
+        <button type="button" className="button-secondary" onClick={join} disabled={!text.trim()}>
           Join crawl
         </button>
       </div>

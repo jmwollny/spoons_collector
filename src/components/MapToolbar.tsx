@@ -30,7 +30,7 @@ export const MapToolbar = ({
       </ActionButton>
       <button
         type="button"
-        className="visit-form-close"
+        className="button-secondary"
         onClick={onShowVisits}
         disabled={visitCount === 0}
       >
@@ -38,7 +38,7 @@ export const MapToolbar = ({
       </button>
       <button
         type="button"
-        className="visit-form-close"
+        className="button-secondary"
         onClick={onPlanCrawl}
         disabled={!canPlanCrawl}
         title={canPlanCrawl ? undefined : 'Finish or end this crawl to plan another'}

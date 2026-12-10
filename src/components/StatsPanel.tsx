@@ -120,7 +120,7 @@ export const StatsPanel = ({ visits, pubsById, today, ref }: StatsPanelProps): R
             )}
           </dl>
 
-          <button type="button" className="visit-form-close stats-year-button" onClick={() => setIsYearOpen(true)}>
+          <button type="button" className="button-secondary stats-year-button" onClick={() => setIsYearOpen(true)}>
             <Emoji symbol="🎉" /> Year in Spoons
           </button>
         </>

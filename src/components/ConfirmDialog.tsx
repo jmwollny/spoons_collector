@@ -33,7 +33,7 @@ export const ConfirmDialog = ({
   >
     <p className="confirm-dialog-message">{message}</p>
     <div className="confirm-dialog-actions">
-      <button type="button" className="visit-form-close" onClick={onCancel}>
+      <button type="button" className="button-secondary" onClick={onCancel}>
         Cancel
       </button>
       <ActionButton variant={variant} onClick={onConfirm}>

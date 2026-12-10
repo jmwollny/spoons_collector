@@ -141,11 +141,11 @@
 }
 
 /* Each button keeps to one line; on narrow screens they wrap as a whole */
-.crawl-panel-actions .visit-form-close {
+.crawl-panel-actions .button-secondary {
   white-space: nowrap;
 }
 
-.crawl-panel-actions .visit-form-close {
+.crawl-panel-actions .button-secondary {
   padding: 0.5rem 0.9rem;
   font-size: 0.88rem;
 }

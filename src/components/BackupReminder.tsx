@@ -34,14 +34,14 @@ export const BackupReminder = ({ backup, visitCount, today }: BackupReminderProp
   // After a backup that left photos out, say so (in place of the reminder)
   if (backup.unreadablePhotos > 0) {
     return (
-      <div className="backup-reminder" role="status">
+      <div className="banner" role="status">
         <p>
           <span aria-hidden="true">💾 </span>
           Backed up, but {plural(backup.unreadablePhotos, 'photo')} couldn't be read, so{' '}
           {backup.unreadablePhotos === 1 ? "isn't" : "aren't"} in the backup.
         </p>
-        <div className="backup-reminder-actions">
-          <button type="button" className="visit-form-close" onClick={backup.clearUnreadablePhotos}>
+        <div className="banner-actions">
+          <button type="button" className="button-secondary" onClick={backup.clearUnreadablePhotos}>
             OK
           </button>
         </div>
@@ -54,22 +54,22 @@ export const BackupReminder = ({ backup, visitCount, today }: BackupReminderProp
     : `Your ${visitCount} visits aren't backed up. If this device's storage is cleared, they'd be lost.`;
 
   return (
-    <div className="backup-reminder" role="status">
+    <div className="banner" role="status">
       <p>
         <span aria-hidden="true">💾 </span>
         {message}
       </p>
-      {error && <p className="backup-reminder-error">{error}</p>}
-      <div className="backup-reminder-actions">
+      {error && <p className="banner-error">{error}</p>}
+      <div className="banner-actions">
         <button
           type="button"
-          className="backup-reminder-now"
+          className="banner-action"
           onClick={backUpNow}
           disabled={saving}
         >
           {saving ? 'Backing up…' : 'Back up now'}
         </button>
-        <button type="button" className="visit-form-close" onClick={backup.snooze}>
+        <button type="button" className="button-secondary" onClick={backup.snooze}>
           Later
         </button>
       </div>
