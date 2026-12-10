@@ -65,10 +65,18 @@ export const useVisitEditor = (selectedId: number, visitsApi: VisitsApi): UseVis
   const releasePreview = (photo: PhotoDraft): void => {
     if (photo.kind === 'new') URL.revokeObjectURL(photo.previewUrl);
   };
+  // Replaces the form, letting go of the preview of any photo it had. The
+  // form as it is now comes from the update, not this render, which may be
+  // behind (two photos chosen before it re-renders, say).
+  const replaceForm = (next: (current: VisitFormState) => VisitFormState): void =>
+    setForm((current) => {
+      releasePreview(current.photo);
+      return next(current);
+    });
 
   const openAdd = (): void => {
     setEditing(null);
-    setForm(blankForm());
+    replaceForm(blankForm);
     setSaveError(null);
     setIsOpen(true);
   };
@@ -76,34 +84,33 @@ export const useVisitEditor = (selectedId: number, visitsApi: VisitsApi): UseVis
   // Opens the form filled in with one of the selected pub's visits
   const openEdit = (visit: VisitEntry): void => {
     setEditing(visit);
-    setForm({
+    replaceForm(() => ({
       date: visit.date,
       rating: visit.rating,
       drink: visit.drink ?? '',
       company: visit.company ?? '',
       notes: visit.notes ?? '',
       photo: visit.hasPhoto ? { kind: 'kept' } : { kind: 'none' },
-    });
+    }));
     setSaveError(null);
     setIsOpen(true);
   };
 
   const close = (): void => {
-    releasePreview(form.photo);
     setIsOpen(false);
     setEditing(null);
-    setForm(blankForm());
+    replaceForm(blankForm);
   };
 
   /** A photo chosen or taken for this visit */
   const choosePhoto = (blob: Blob): void => {
-    releasePreview(form.photo);
-    setForm((current) => ({ ...current, photo: { kind: 'new', blob, previewUrl: URL.createObjectURL(blob) } }));
+    // Made here, not in the update, which React may run twice
+    const previewUrl = URL.createObjectURL(blob);
+    replaceForm((current) => ({ ...current, photo: { kind: 'new', blob, previewUrl } }));
   };
 
   const removePhoto = (): void => {
-    releasePreview(form.photo);
-    setForm((current) => ({
+    replaceForm((current) => ({
       ...current,
       photo: editing?.hasPhoto ? { kind: 'removed' } : { kind: 'none' },
     }));

@@ -79,6 +79,20 @@ describe('VisitFormModal', () => {
     expect(formEditor.removePhoto).toHaveBeenCalledOnce();
   });
 
+  it("doesn't keep a photo that finishes shrinking after the form has closed", async () => {
+    let finish: (blob: Blob) => void = () => {};
+    vi.mocked(shrinkPhoto).mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    const formEditor = editor();
+    const { unmount } = render(
+      <VisitFormModal editor={formEditor} locations={samplePubs} selectedId={1} onSelectPub={vi.fn()} />,
+    );
+    await userEvent.upload(screen.getByLabelText(/Add photo/), new File(['jpeg'], 'pub.jpg', { type: 'image/jpeg' }));
+    unmount();
+    finish(shrunk);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(formEditor.choosePhoto).not.toHaveBeenCalled();
+  });
+
   it("loads the saved photo of the visit being edited", async () => {
     vi.mocked(loadPhotoUrl).mockResolvedValue('blob:saved');
     const formEditor = editor({

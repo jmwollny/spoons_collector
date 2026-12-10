@@ -112,6 +112,21 @@ describe('useVisitEditor', () => {
     expect(result.current.form.photo).toEqual({ kind: 'none' });
   });
 
+  it('lets go of the preview of each photo replaced, even when two are chosen at once', () => {
+    let made = 0;
+    URL.createObjectURL = vi.fn(() => `blob:preview-${++made}`);
+    const { result } = renderHook(() => useVisitEditor(1, visitsApi()));
+    act(() => result.current.openAdd());
+    // Both chosen before the form re-renders
+    act(() => {
+      result.current.choosePhoto(photo);
+      result.current.choosePhoto(photo);
+    });
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview-1');
+    act(() => result.current.openAdd());
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview-2');
+  });
+
   it("closing the form changes nothing", () => {
     const api = visitsApi();
     const { result } = renderHook(() => useVisitEditor(1, api));
