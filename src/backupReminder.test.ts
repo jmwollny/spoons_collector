@@ -21,6 +21,13 @@ describe('visitsSignature', () => {
     expect(visitsSignature([{ ...three[0], rating: 0 }, three[1], three[2]])).not.toBe(base);
     expect(visitsSignature(three.slice(1))).not.toBe(base);
   });
+
+  it("changes when a visit's drink, company, notes or photo change, which backups keep", () => {
+    const base = visitsSignature(three);
+    for (const change of [{ drink: 'Abbot Ale' }, { company: 'Sam' }, { notes: 'Quiz night' }, { hasPhoto: true }]) {
+      expect(visitsSignature([{ ...three[0], ...change }, three[1], three[2]])).not.toBe(base);
+    }
+  });
 });
 
 describe('dates', () => {

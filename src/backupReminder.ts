@@ -20,12 +20,24 @@ export const REMIND_AFTER_DAYS = 30;
 export const REMIND_FIRST_AT_VISITS = 3;
 export const SNOOZE_DAYS = 7;
 
-/** A short fingerprint of the visits, which changes if any visit does */
+/**
+ * A short fingerprint of the visits, which changes if any visit does,
+ * including anything a backup keeps (drink, company, notes, photo)
+ */
 export const visitsSignature = (visits: VisitEntry[]): string => {
   const text = JSON.stringify(
     [...visits]
       .sort((a, b) => a.id.localeCompare(b.id))
-      .map((visit) => [visit.id, visit.locationId, visit.date, visit.rating]),
+      .map((visit) => [
+        visit.id,
+        visit.locationId,
+        visit.date,
+        visit.rating,
+        visit.drink ?? '',
+        visit.company ?? '',
+        visit.notes ?? '',
+        Boolean(visit.hasPhoto),
+      ]),
   );
   // FNV-1a: plenty to tell one list of visits from another
   let hash = 0x811c9dc5;
