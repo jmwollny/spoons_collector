@@ -4,10 +4,15 @@ import userEvent from '@testing-library/user-event';
 import { PubMarkers } from './PubMarkers';
 import { CrawlRouteLayer, type CrawlRoute } from './CrawlRouteLayer';
 import { UserLocationLayer } from './UserLocationLayer';
+import { Marker } from 'react-leaflet';
 import { fakeMap, resetFakeMap } from '../../test/leafletStub';
 import { samplePubs } from '../../test/fixtures';
 
-vi.mock('react-leaflet', () => import('../../test/leafletStub'));
+// The stub, with its Marker recorded so tests can see the props it's given
+vi.mock('react-leaflet', async () => {
+  const stub = await import('../../test/leafletStub');
+  return { ...stub, Marker: vi.fn(stub.Marker) };
+});
 vi.mock('react-leaflet-cluster', () =>
   import('../../test/leafletStub').then((module) => ({ default: module.MarkerClusterGroup })),
 );
@@ -39,6 +44,26 @@ describe('PubMarkers', () => {
     render(<PubMarkers pubs={samplePubs} visitedIds={new Set()} selectedId={1} onSelect={onSelect} />);
     await userEvent.click(screen.getByRole('button', { name: 'The Punch Bowl, York' }));
     expect(onSelect).toHaveBeenCalledWith(3);
+  });
+
+  it("keeps each marker's position and handlers across renders", async () => {
+    // Leaflet moves a marker given a new position array, and the cluster
+    // group then re-clusters it, so a re-render must pass the same ones
+    const propsFor = (name: string) =>
+      vi.mocked(Marker).mock.calls.filter(([props]) => props.title === name).map(([props]) => props);
+    vi.mocked(Marker).mockClear();
+    const first = vi.fn();
+    const { rerender } = render(<PubMarkers pubs={samplePubs} visitedIds={new Set()} selectedId={1} onSelect={first} />);
+    const latest = vi.fn();
+    rerender(<PubMarkers pubs={samplePubs} visitedIds={new Set([2])} selectedId={3} onSelect={latest} />);
+    const renders = propsFor('The Punch Bowl, York');
+    expect(renders.length).toBeGreaterThan(1);
+    expect(renders.at(-1)!.position).toBe(renders[0].position);
+    expect(renders.at(-1)!.eventHandlers).toBe(renders[0].eventHandlers);
+    // The handler still calls the latest onSelect
+    await userEvent.click(screen.getByRole('button', { name: 'The Punch Bowl, York' }));
+    expect(latest).toHaveBeenCalledWith(3);
+    expect(first).not.toHaveBeenCalled();
   });
 });
 
