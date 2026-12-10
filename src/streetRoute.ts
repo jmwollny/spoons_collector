@@ -31,15 +31,32 @@ type OsrmResponse = {
   }>;
 };
 
-/** The street route through some points in order, or throws */
+/** A signal that aborts when the given one does, or after `ms` */
+const withTimeout = (signal: AbortSignal | undefined, ms: number): AbortSignal => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new DOMException('Timed out', 'TimeoutError')), ms);
+  const stop = (): void => {
+    clearTimeout(timer);
+    controller.abort(signal?.reason);
+  };
+  if (signal?.aborted) stop();
+  else signal?.addEventListener('abort', stop, { once: true });
+  return controller.signal;
+};
+
+/**
+ * The street route through some points in order, or throws. Gives up after
+ * TIMEOUT_MS, or when `signal` aborts (the crawl ended, say).
+ */
 export const fetchStreetRoute = async (
   points: Array<{ lat: number; lon: number }>,
   mode: TravelMode,
+  signal?: AbortSignal,
 ): Promise<StreetRoute> => {
   const coordinates = points.map((point) => `${point.lon.toFixed(6)},${point.lat.toFixed(6)}`).join(';');
   const response = await fetch(
     `${ROUTERS[mode]}/${coordinates}?overview=full&geometries=geojson&steps=false`,
-    { signal: AbortSignal.timeout(TIMEOUT_MS) },
+    { signal: withTimeout(signal, TIMEOUT_MS) },
   );
   if (!response.ok) {
     throw new Error(`Routing failed: HTTP ${response.status}`);

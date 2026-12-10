@@ -72,6 +72,16 @@ describe('street routes', () => {
     expect(vi.mocked(fetch).mock.calls[1][0]).toMatch(/^https:\/\/routing\.openstreetmap\.de\/routed-car\/route\/v1\/driving\//);
   });
 
+  it('can be stopped, and gives up after a while', async () => {
+    vi.mocked(fetch).mockImplementation(async () => new Response(JSON.stringify(response)));
+    const controller = new AbortController();
+    await fetchStreetRoute([leeds1, glasgow], 'walk', controller.signal);
+    const sent = vi.mocked(fetch).mock.calls[0][1]!.signal!;
+    expect(sent.aborted).toBe(false);
+    controller.abort();
+    expect(sent.aborted).toBe(true);
+  });
+
   it('fails clearly', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(new Response('busy', { status: 429 }));
     await expect(fetchStreetRoute([leeds1, glasgow], 'walk')).rejects.toThrow('HTTP 429');

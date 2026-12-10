@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PubLocation, VisitEntry } from '../types';
 import type { CrawlRoute } from '../components/Map';
 import { isStopDone, loadCrawl, saveCrawl, type Crawl } from '../crawl';
@@ -94,26 +94,30 @@ export const useCrawlSession = ({
     crawl.stops.length >= 2 &&
     routeFailedFor !== crawl.id;
   const crawlId = crawl?.id;
+  // The latest crawl and pubs, for the fetch below, which runs once per
+  // crawl however the crawl changes as stops are ticked off
+  const latest = useRef({ crawl, pubsById });
   useEffect(() => {
-    if (!needsStreetRoute || !crawl) return;
-    let cancelled = false;
-    const points = crawl.stops.flatMap((stop) => {
-      const pub = pubsById.get(stop.pubId);
+    latest.current = { crawl, pubsById };
+  });
+  useEffect(() => {
+    const current = latest.current.crawl;
+    if (!needsStreetRoute || !current) return;
+    // Stops the request if the crawl ends or changes before it's back
+    const controller = new AbortController();
+    const points = current.stops.flatMap((stop) => {
+      const pub = latest.current.pubsById.get(stop.pubId);
       return pub ? [{ lat: pub.lat, lon: pub.lon }] : [];
     });
-    fetchStreetRoute(points, crawl.mode)
+    fetchStreetRoute(points, current.mode, controller.signal)
       .then((route) => {
-        if (cancelled) return;
-        setCrawl((current) => (current?.id === crawl.id ? applyStreetRoute(current, route) : current));
+        if (controller.signal.aborted) return;
+        setCrawl((now) => (now?.id === current.id ? applyStreetRoute(now, route) : now));
       })
       .catch(() => {
-        if (!cancelled) setRouteFailedFor(crawl.id);
+        if (!controller.signal.aborted) setRouteFailedFor(current.id);
       });
-    return (): void => {
-      cancelled = true;
-    };
-    // Once per crawl; the crawl changing as stops are ticked off doesn't matter
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return (): void => controller.abort();
   }, [needsStreetRoute, crawlId]);
 
   const streetRouteStatus: StreetRouteStatus = !crawl?.followStreets

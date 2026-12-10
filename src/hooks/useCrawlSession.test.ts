@@ -213,6 +213,7 @@ describe('useCrawlSession', () => {
           { lat: samplePubs[1].lat, lon: samplePubs[1].lon },
         ],
         'walk',
+        expect.any(AbortSignal),
       );
       expect(result.current.crawl?.stops[1]).toMatchObject({ legMiles: 0.4, arrive: 670 });
       expect(result.current.route?.streetPath).toEqual([[1, 2]]);
@@ -232,6 +233,17 @@ describe('useCrawlSession', () => {
       act(() => result.current.start(makeCrawl(), []));
       expect(fetchStreetRoute).not.toHaveBeenCalled();
       expect(result.current.streetRouteStatus).toBe('none');
+    });
+
+    it('stops asking for the route once the crawl ends', () => {
+      vi.mocked(fetchStreetRoute).mockReturnValue(new Promise(() => {}));
+      const { result } = renderSession();
+      act(() => result.current.start(makeCrawl({ followStreets: true }), []));
+      const signal = vi.mocked(fetchStreetRoute).mock.calls[0][2]!;
+      expect(signal.aborted).toBe(false);
+      act(() => result.current.requestEnd());
+      act(() => result.current.end());
+      expect(signal.aborted).toBe(true);
     });
 
     it('ignores a route arriving for a crawl since ended', async () => {
