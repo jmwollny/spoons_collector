@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -27,6 +28,40 @@ describe('Modal', () => {
     await userEvent.keyboard('{Escape}');
     await userEvent.click(screen.getByRole('dialog').parentElement!);
     expect(onClose).toHaveBeenCalledTimes(3);
+  });
+
+  it('moves focus in when it opens, keeps Tab inside, and gives focus back when it closes', async () => {
+    const Opener = () => {
+      const [isOpen, setIsOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setIsOpen(true)}>
+            Add visit
+          </button>
+          {isOpen && (
+            <Modal title="Add visit" onClose={() => setIsOpen(false)}>
+              <input aria-label="Drink" />
+            </Modal>
+          )}
+        </>
+      );
+    };
+    render(<Opener />);
+    await userEvent.click(screen.getByRole('button', { name: 'Add visit' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add visit' });
+    expect(dialog).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('textbox', { name: 'Drink' })).toHaveFocus();
+    // Past the last control, round to the first, not out to the page
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(screen.getByRole('textbox', { name: 'Drink' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add visit' })).toHaveFocus();
   });
 
   it("doesn't close on a click inside", async () => {
@@ -100,6 +135,11 @@ describe('ConfirmDialog', () => {
     await userEvent.click(confirm);
     expect(onConfirm).toHaveBeenCalledOnce();
     expect(onCancel).not.toHaveBeenCalled();
+  });
+
+  it('starts on Cancel, the safe choice', () => {
+    renderDialog('danger');
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
   });
 
   it('cancels from Cancel or Escape', async () => {

@@ -82,6 +82,11 @@ describe('CardViewer', () => {
     expect(document.body.style.overflow).toBe('');
   });
 
+  it('takes focus while open', () => {
+    renderViewer();
+    expect(screen.getByRole('dialog')).toHaveFocus();
+  });
+
   it('swipes sideways to step to other pubs, without flipping', () => {
     const props = renderViewer();
     const backdrop = screen.getByRole('dialog').parentElement!;

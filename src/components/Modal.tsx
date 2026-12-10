@@ -1,4 +1,5 @@
-import { useId, type ReactNode } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import { useDismiss } from '../hooks/useDismiss';
 
 type ModalProps = {
@@ -16,7 +17,9 @@ type ModalProps = {
 
 /**
  * A dialog over the page. Escape, the Android Back button, the close
- * button or a tap outside the panel closes it.
+ * button or a tap outside the panel closes it. Focus moves into it while
+ * it's open (to its first button, Cancel, for a confirmation) and goes back
+ * where it was when it closes.
  */
 export const Modal = ({
   title,
@@ -27,13 +30,17 @@ export const Modal = ({
   closeLabel = 'Close',
 }: ModalProps): React.JSX.Element => {
   const titleId = useId();
+  const panel = useRef<HTMLDivElement>(null);
   useDismiss(onClose);
+  useDialogFocus(panel, role === 'alertdialog' ? 'firstControl' : 'dialog');
 
   const heading = <h2 id={titleId}>{title}</h2>;
 
   return (
     <div className="visit-form-modal-backdrop" onClick={onClose}>
       <div
+        ref={panel}
+        tabIndex={-1}
         className={`visit-form-modal ${className}`}
         role={role}
         aria-modal="true"

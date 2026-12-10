@@ -309,6 +309,12 @@
   box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
 }
 
+/* Focus moves to the panel when it opens, so screen readers read its
+   title; it isn't a control, so it needs no ring */
+.visit-form-modal:focus {
+  outline: none;
+}
+
 .visit-form-modal-header {
   display: flex;
   justify-content: space-between;

@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import SpoonCard from './SpoonCard';
 import type { PubLocation } from '../types';
 import type { PubTrail } from '../trail';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import { useDismiss } from '../hooks/useDismiss';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 import { useSwipe } from '../hooks/useSwipe';
@@ -52,6 +53,9 @@ export const CardViewer = ({
   // can't scroll while it's open
   useDismiss(onClose);
   useBodyScrollLock();
+  // Focus moves to the card while it's open, and back when it closes
+  const dialog = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialog);
 
   const { touchHandlers, wasSwipe } = useSwipe(
     { onLeft: trail.goNext, onRight: trail.goPrevious, onDown: onClose },
@@ -64,6 +68,8 @@ export const CardViewer = ({
   return (
     <div className="card-viewer-backdrop" onClick={onClose} {...touchHandlers}>
       <div
+        ref={dialog}
+        tabIndex={-1}
         className="card-viewer"
         role="dialog"
         aria-modal="true"
