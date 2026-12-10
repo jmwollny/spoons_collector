@@ -82,7 +82,6 @@ export const CardViewer = ({
         </button>
 
         <SpoonCard
-          id={pub.id}
           name={pub.name}
           city={pub.city}
           region={pub.region}
@@ -93,7 +92,7 @@ export const CardViewer = ({
           visited={visitCount > 0}
           visitCount={visitCount}
           date={date}
-          full={true}
+          size="full"
           photoUrl={photoUrl}
           distanceMiles={distanceMiles}
           nearestMiles={pub.nearestNeighborMiles}

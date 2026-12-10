@@ -5,7 +5,6 @@ import SpoonCard, { type SpoonCardProps } from './SpoonCard';
 import { spoonCardClassName } from './card/cardClassName';
 
 const props = (overrides: Partial<SpoonCardProps> = {}): SpoonCardProps => ({
-  id: 1783,
   name: 'The Cuthbert Brodrick',
   city: 'Leeds',
   region: 'Yorkshire and The Humber',
@@ -155,7 +154,7 @@ describe('SpoonCard', () => {
   });
 
   it('is classed by rarity, size and state', () => {
-    const { container } = render(<SpoonCard {...props({ small: true, selected: true, flipped: true })} />);
+    const { container } = render(<SpoonCard {...props({ size: 'small', selected: true, flipped: true })} />);
     expect(container.firstElementChild).toHaveClass('spoon-card', 'rarity-rare', 'small', 'selected', 'is-flipped');
     expect(container.firstElementChild).toHaveAttribute('data-region', 'yorkshire and the humber');
   });
@@ -166,8 +165,8 @@ describe('spoonCardClassName', () => {
     expect(spoonCardClassName(props({ rarity: 'Legendary', visited: false }))).toBe(
       'spoon-card rarity-legendary unvisited',
     );
-    expect(spoonCardClassName(props({ medium: true, full: true, compact: true }))).toBe(
-      'spoon-card rarity-rare medium full compact',
+    expect(spoonCardClassName(props({ size: 'medium', compact: true }))).toBe(
+      'spoon-card rarity-rare medium compact',
     );
   });
 });

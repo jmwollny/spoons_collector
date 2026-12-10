@@ -21,7 +21,6 @@ export const MapPubCard = ({ pub, stats, trail, onOpen }: MapPubCardProps): Reac
   return (
     <>
       <SpoonCard
-        id={pub.id}
         name={pub.name}
         city={pub.city}
         region={pub.region}
@@ -32,7 +31,7 @@ export const MapPubCard = ({ pub, stats, trail, onOpen }: MapPubCardProps): Reac
         visited={stats.count > 0}
         visitCount={stats.count}
         date={stats.date}
-        small={true}
+        size="small"
         compact={true}
         photoUrl={photoUrl}
         nearestMiles={pub.nearestNeighborMiles}

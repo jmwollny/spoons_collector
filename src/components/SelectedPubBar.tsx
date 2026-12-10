@@ -95,7 +95,6 @@ export const SelectedPubBar = ({ pub, visitCount, date, trail, onOpen }: Selecte
       {isOpen && (
         <div className="map-pub-sheet-card">
           <SpoonCard
-            id={pub.id}
             name={pub.name}
             city={pub.city}
             region={pub.region}

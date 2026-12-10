@@ -26,7 +26,6 @@ export const GalleryCard = ({ pub, visits, isSelected, distanceMiles, onOpen }: 
         aria-label={`${pub.name}, ${pub.city}`}
       >
         <SpoonCard
-          id={pub.id}
           name={pub.name}
           city={pub.city}
           region={pub.region}
@@ -37,7 +36,7 @@ export const GalleryCard = ({ pub, visits, isSelected, distanceMiles, onOpen }: 
           visited={visits.length > 0}
           visitCount={visits.length}
           photoUrl={photoUrl}
-          medium={true}
+          size="medium"
           selected={isSelected}
           date={latest ? formatDate(latest.date) : null}
           distanceMiles={distanceMiles}
