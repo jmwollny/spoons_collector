@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PubLocation } from '../types';
 import type { Crawl } from '../crawl';
-import { useArrival, useLiveLocation, type LivePosition } from '../liveLocation';
+import type { LivePosition } from '../liveLocation';
+import { useArrival } from './useArrival';
+import { useLiveLocation } from './useLiveLocation';
 
 // Whether live location was left on, remembered between visits
 const settingKey = 'spoons-collector-live-location';

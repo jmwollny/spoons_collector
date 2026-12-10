@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import { DWELL_MS, useArrival, type LivePosition } from './liveLocation';
-import { makePub } from './test/pubs';
+import { DWELL_MS, useArrival } from './useArrival';
+import type { LivePosition } from '../liveLocation';
+import { makePub } from '../test/pubs';
 
 // Two pubs about 125 m apart
 const pubs = [makePub(1, 53.8018, -1.5478), makePub(2, 53.8019, -1.5459)];

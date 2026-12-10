@@ -4,7 +4,7 @@ import type { PubTrail } from '../trail';
 import { useSwipe } from '../hooks/useSwipe';
 import SpoonCard from './SpoonCard';
 import { PubBarInfo } from './sheet/PubBarInfo';
-import { usePubPhotoUrl } from '../pubPhoto';
+import { usePubPhotoUrl } from '../hooks/usePubPhotoUrl';
 
 type SelectedPubBarProps = {
   pub: PubLocation;

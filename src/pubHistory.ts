@@ -1,4 +1,3 @@
-import { useEffect, useSyncExternalStore } from 'react';
 import type { PubLocation } from './types';
 import { PHOTOS_ONLINE } from './pubPhoto';
 
@@ -12,7 +11,7 @@ import { PHOTOS_ONLINE } from './pubPhoto';
 const API = 'https://www.jdwetherspoon.com/wp-json/wp/v2/pub-histories/';
 const storageKey = 'spoons-collector-pub-histories';
 
-type HistoryPub = Pick<PubLocation, 'history' | 'historyId'>;
+export type HistoryPub = Pick<PubLocation, 'history' | 'historyId'>;
 export type PubHistory = { text: string; status: 'ready' | 'loading' | 'failed' };
 
 // Histories loaded, by history id; read from storage when first needed
@@ -51,7 +50,7 @@ const htmlToText = (html: string): string =>
   (new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '').replace(/\s+/g, ' ').trim();
 
 /** Loads a history from the site and keeps it; failures are remembered until tried again */
-const load = async (historyId: number): Promise<void> => {
+export const loadPubHistory = async (historyId: number): Promise<void> => {
   if (loading.has(historyId)) return;
   loading.add(historyId);
   failed.delete(historyId);
@@ -78,13 +77,15 @@ const load = async (historyId: number): Promise<void> => {
   }
 };
 
-const subscribe = (listener: () => void): (() => void) => {
+/** Calls back whenever a history loads or fails; returns an unsubscribe */
+export const subscribeToPubHistories = (listener: () => void): (() => void) => {
   listeners.add(listener);
   return (): void => {
     listeners.delete(listener);
   };
 };
-const getVersion = (): number => version;
+/** Changes whenever a history loads or fails */
+export const pubHistoriesVersion = (): number => version;
 
 /** The history as far as it's known, without loading anything */
 export const pubHistoryNow = (pub: HistoryPub, online = PHOTOS_ONLINE): PubHistory => {
@@ -92,24 +93,6 @@ export const pubHistoryNow = (pub: HistoryPub, online = PHOTOS_ONLINE): PubHisto
   const text = stored()[pub.historyId];
   if (text !== undefined) return { text, status: 'ready' };
   return { text: '', status: failed.has(pub.historyId) ? 'failed' : 'loading' };
-};
-
-/**
- * The pub's history: in a normal build, the one in the data; in a
- * shareable one, loaded from Wetherspoon's site (only while `needed`).
- */
-export const usePubHistory = (pub: HistoryPub, needed = true, online = PHOTOS_ONLINE): PubHistory => {
-  useSyncExternalStore(subscribe, getVersion);
-  const history = pubHistoryNow(pub, online);
-  const historyId = pub.historyId;
-  const toLoad = needed && online && !pub.history && historyId && history.status !== 'ready';
-
-  useEffect(() => {
-    // A failed history is tried again each time it's needed
-    if (toLoad) void load(historyId);
-  }, [toLoad, historyId]);
-
-  return history;
 };
 
 /** For tests: forgets every history */

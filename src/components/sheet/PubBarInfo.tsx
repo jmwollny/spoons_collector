@@ -1,5 +1,5 @@
 import type { PubLocation } from '../../types';
-import { usePubPhotoUrl } from '../../pubPhoto';
+import { usePubPhotoUrl } from '../../hooks/usePubPhotoUrl';
 import { Emoji } from '../Emoji';
 
 type PubBarInfoProps = {

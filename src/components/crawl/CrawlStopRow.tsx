@@ -1,7 +1,7 @@
 import type { PubLocation } from '../../types';
 import { formatArrival, isLate, type CrawlStop } from '../../crawl';
 import { makeClue } from '../../treasure';
-import { usePubHistory } from '../../pubHistory';
+import { usePubHistory } from '../../hooks/usePubHistory';
 import { formatMiles } from '../../utils';
 
 type CrawlStopRowProps = {

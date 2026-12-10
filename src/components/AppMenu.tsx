@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { VisitEntry } from '../types';
-import type { BackupControls } from '../backupReminder';
+import type { BackupControls } from '../hooks/useBackup';
 import type { Crawl } from '../crawl';
 import type { CompletedCrawl } from '../crawlScore';
 import { useBackupRestore } from '../hooks/useBackupRestore';

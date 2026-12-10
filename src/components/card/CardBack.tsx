@@ -1,6 +1,6 @@
 import { formatMiles } from '../../utils';
 import { CardHeader } from './CardHeader';
-import { usePubHistory } from '../../pubHistory';
+import { usePubHistory } from '../../hooks/usePubHistory';
 
 export type CardBackProps = {
   name: string;

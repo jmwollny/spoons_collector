@@ -1,7 +1,7 @@
 import type { PubLocation, VisitEntry } from '../types';
 import { formatDate } from '../utils';
 import SpoonCard from './SpoonCard';
-import { usePubPhotoUrl } from '../pubPhoto';
+import { usePubPhotoUrl } from '../hooks/usePubPhotoUrl';
 
 type GalleryCardProps = {
   pub: PubLocation;

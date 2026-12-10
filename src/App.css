@@ -739,6 +739,7 @@ a.backup-reminder-now {
 
   .progress-grid > .progress-card.stats-panel {
     height: auto;
+    /* MIN_CARD_HEIGHT in useStatsCardHeight.ts */
     min-height: 420px;
     overflow: visible;
   }

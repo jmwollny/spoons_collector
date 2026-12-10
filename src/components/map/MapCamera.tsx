@@ -1,4 +1,4 @@
-import { useMapCamera } from './useMapCamera';
+import { useMapCamera } from '../../hooks/useMapCamera';
 
 type MapCameraProps = Parameters<typeof useMapCamera>[0];
 

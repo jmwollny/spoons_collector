@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { VisitEntry } from '../types';
 import type { Crawl } from '../crawl';
-import type { BackupControls } from '../backupReminder';
+import type { BackupControls } from './useBackup';
 import { mergeVisits, parseBackup, type BackupPhotos } from '../backup';
 import { hasStoredPhoto, restorePhoto } from '../photos';
 import type { CompletedCrawl } from '../crawlScore';

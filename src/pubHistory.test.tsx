@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
-import { pubHistoryNow, resetPubHistories, usePubHistory } from './pubHistory';
+import { pubHistoryNow, resetPubHistories } from './pubHistory';
+import { usePubHistory } from './hooks/usePubHistory';
 import { CardBack } from './components/card/CardBack';
 
 const shareablePub = { history: '', historyId: 1352 };

@@ -1,10 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'react';
 import type { PubLocation, VisitEntry } from '../types';
 import type { CompletedCrawl } from '../crawlScore';
 import { Achievements } from './Achievements';
 import { RarityProgress } from './RarityProgress';
 import { RegionBreakdown } from './RegionBreakdown';
 import { StatsPanel } from './StatsPanel';
+import { useStatsCardHeight } from '../hooks/useStatsCardHeight';
 
 type ProgressSectionProps = {
   locations: PubLocation[];
@@ -15,34 +15,6 @@ type ProgressSectionProps = {
   indexedVisits: Record<number, VisitEntry[]>;
   // Crawls finished, for the crawl achievements
   crawlHistory?: CompletedCrawl[];
-};
-
-// The cards are never shorter than this, even when the stats card is
-// (e.g. before any visits)
-export const MIN_CARD_HEIGHT = 420;
-
-type UseStatsCardHeightResult = {
-  section: React.RefObject<HTMLElement | null>;
-  height: number;
-};
-
-/**
- * The height of the Your stats card, kept up to date as it changes, so the
- * other cards can match it
- */
-const useStatsCardHeight = (): UseStatsCardHeightResult => {
-  const section = useRef<HTMLElement>(null);
-  const [height, setHeight] = useState(0);
-  useLayoutEffect(() => {
-    const stats = section.current?.querySelector<HTMLElement>('.stats-panel');
-    if (!stats) return;
-    const measure = (): void => setHeight(stats.offsetHeight);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(stats);
-    return (): void => observer.disconnect();
-  }, []);
-  return { section, height: Math.max(height, MIN_CARD_HEIGHT) };
 };
 
 /**
@@ -63,10 +35,9 @@ export const ProgressSection = ({
   return (
     <section
       className="progress-grid"
-      ref={stats.section}
       style={{ '--progress-card-height': `${stats.height}px` } as React.CSSProperties}
     >
-      <StatsPanel visits={visits} pubsById={pubsById} today={today} />
+      <StatsPanel ref={stats.statsCard} visits={visits} pubsById={pubsById} today={today} />
       <Achievements
         locations={locations}
         visitedLocationIds={visitedLocationIds}

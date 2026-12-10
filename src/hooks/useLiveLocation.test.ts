@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Geolocation } from '@capacitor/geolocation';
-import { useLiveLocation } from './liveLocation';
+import { useLiveLocation } from './useLiveLocation';
 
 vi.mock('@capacitor/geolocation', () => ({
   Geolocation: {

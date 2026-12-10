@@ -20,10 +20,12 @@ type StatsPanelProps = {
   visits: VisitEntry[];
   pubsById: Map<number, PubLocation>;
   today: string;
+  // The card's root element, so the other cards can match its height
+  ref?: React.Ref<HTMLDivElement>;
 };
 
 /** The user's visits in numbers, with a chart and their Year in Spoons */
-export const StatsPanel = ({ visits, pubsById, today }: StatsPanelProps): React.JSX.Element => {
+export const StatsPanel = ({ visits, pubsById, today, ref }: StatsPanelProps): React.JSX.Element => {
   const [isYearOpen, setIsYearOpen] = useState(false);
   const stats = useMemo(() => {
     const pubIds = new Set(visits.map((visit) => visit.locationId));
@@ -41,6 +43,7 @@ export const StatsPanel = ({ visits, pubsById, today }: StatsPanelProps): React.
 
   return (
     <ProgressCard
+      ref={ref}
       title="Your stats"
       subtitle="Your visits in numbers."
       className="stats-panel"

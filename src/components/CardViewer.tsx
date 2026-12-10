@@ -10,7 +10,7 @@ import { useSwipe } from '../hooks/useSwipe';
 import { TrailNav } from './TrailNav';
 import { CardViewerActions } from './viewer/CardViewerActions';
 import './CardViewer.css';
-import { usePubPhotoUrl } from '../pubPhoto';
+import { usePubPhotoUrl } from '../hooks/usePubPhotoUrl';
 
 type CardViewerProps = {
   pub: PubLocation;

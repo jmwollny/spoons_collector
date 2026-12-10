@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { useLiveArrival } from './useLiveArrival';
-import { useArrival, useLiveLocation } from '../liveLocation';
+import { useArrival } from './useArrival';
+import { useLiveLocation } from './useLiveLocation';
 import { makeCrawl, samplePubs, samplePubsById } from '../test/fixtures';
 import type { Crawl } from '../crawl';
 
-vi.mock('../liveLocation', () => ({ useLiveLocation: vi.fn(), useArrival: vi.fn() }));
+vi.mock('./useLiveLocation', () => ({ useLiveLocation: vi.fn() }));
+vi.mock('./useArrival', () => ({ useArrival: vi.fn() }));
 
 const position = { lat: 53.8, lon: -1.5, accuracy: 10 };
 

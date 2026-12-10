@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { PubLocation } from '../types';
-import { crawlTrail, usePubTrail, type PubTrail } from '../trail';
+import { crawlTrail, type PubTrail } from '../trail';
+import { usePubTrail } from './usePubTrail';
 import type { CrawlSession } from './useCrawlSession';
 
 /**

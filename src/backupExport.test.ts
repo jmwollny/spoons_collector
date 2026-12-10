@@ -4,7 +4,8 @@ import { Capacitor } from '@capacitor/core';
 import { Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { exportBackup } from './backup';
-import { useBackup, visitsSignature } from './backupReminder';
+import { visitsSignature } from './backupReminder';
+import { useBackup } from './hooks/useBackup';
 import { makeCrawl, makeVisit } from './test/fixtures';
 
 vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: vi.fn(() => false) } }));

@@ -5,6 +5,8 @@ type ProgressCardProps = {
   subtitle: ReactNode;
   children: ReactNode;
   className?: string;
+  // The card's root element, e.g. to measure it
+  ref?: React.Ref<HTMLDivElement>;
 };
 
 /**
@@ -13,8 +15,8 @@ type ProgressCardProps = {
  * ProgressSection) and only the contents scroll, so the title stays put and
  * the scrollbar stays inside the card's rounded corners.
  */
-export const ProgressCard = ({ title, subtitle, children, className = '' }: ProgressCardProps): React.JSX.Element => (
-  <div className={`card progress-card ${className}`}>
+export const ProgressCard = ({ title, subtitle, children, className = '', ref }: ProgressCardProps): React.JSX.Element => (
+  <div className={`card progress-card ${className}`} ref={ref}>
     <div className="section-heading">
       <h2>{title}</h2>
       <p>{subtitle}</p>

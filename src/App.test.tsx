@@ -35,11 +35,10 @@ vi.mock('./streetRoute', async (importOriginal) => ({
 
 // Live location, controlled by the tests
 const live = vi.hoisted(() => ({ arrivedPubId: null as number | null }));
-vi.mock('./liveLocation', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./liveLocation')>()),
+vi.mock('./hooks/useLiveLocation', () => ({
   useLiveLocation: (on: boolean) => ({ position: on ? { lat: 53.8, lon: -1.55, accuracy: 10 } : null, error: null }),
-  useArrival: () => live.arrivedPubId,
 }));
+vi.mock('./hooks/useArrival', () => ({ useArrival: () => live.arrivedPubId }));
 
 // The data as the pipeline writes it, keyed on OSM ids
 const data = buildPubData(samplePubs.map((pub) => ({ ...pub, id: pub.osmId, jdwId: pub.id })));

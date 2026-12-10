@@ -3,7 +3,8 @@ import { act, render, renderHook, screen, waitFor } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
-import { compareVersions, fetchLatestRelease, useAppUpdate } from './appUpdate';
+import { compareVersions, fetchLatestRelease } from './appUpdate';
+import { useAppUpdate } from './hooks/useAppUpdate';
 import { UpdateNotice } from './components/UpdateNotice';
 
 vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: vi.fn(() => true) } }));

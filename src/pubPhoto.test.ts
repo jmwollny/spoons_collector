@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem } from '@capacitor/filesystem';
-import { pubPhotoUrl, usePubPhotoUrl } from './pubPhoto';
+import { pubPhotoUrl } from './pubPhoto';
+import { usePubPhotoUrl } from './hooks/usePubPhotoUrl';
 import { resetPubPhotoCache } from './pubPhotoCache';
 
 vi.mock('@capacitor/core', () => ({

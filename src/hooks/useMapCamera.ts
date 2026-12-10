@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useMap } from 'react-leaflet';
-import { fitPadding, PUB_ZOOM } from './mapIcons';
+import { fitPadding, PUB_ZOOM } from '../components/map/mapIcons';
 
 type MapCameraOptions = {
   // The selected pub's position, if it's on the map

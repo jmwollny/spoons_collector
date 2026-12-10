@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { AppMenu } from './AppMenu';
 import { ProgressSection } from './ProgressSection';
 import { BackupReminder } from './BackupReminder';
-import type { BackupControls, BackupResult } from '../backupReminder';
+import type { BackupControls, BackupResult } from '../hooks/useBackup';
 import { makeCrawl, makeVisit, samplePubs, samplePubsById } from '../test/fixtures';
 import type { Crawl } from '../crawl';
 import { hasStoredPhoto, restorePhoto } from '../photos';

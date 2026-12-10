@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { BackupControls } from '../backupReminder';
+import type { BackupControls } from '../hooks/useBackup';
 import { daysBetween } from '../backupReminder';
 import { plural } from '../utils';
 

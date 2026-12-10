@@ -3,7 +3,7 @@ import type { PubVisitStats } from '../hooks/useVisits';
 import type { PubTrail } from '../trail';
 import SpoonCard from './SpoonCard';
 import { TrailNav } from './TrailNav';
-import { usePubPhotoUrl } from '../pubPhoto';
+import { usePubPhotoUrl } from '../hooks/usePubPhotoUrl';
 
 type MapPubCardProps = {
   pub: PubLocation;

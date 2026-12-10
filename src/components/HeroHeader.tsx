@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import type { PubLocation, VisitEntry } from '../types';
 import { pickHeaderPubs } from '../headerPhotos';
-import { usePubPhotoUrl } from '../pubPhoto';
+import { usePubPhotoUrl } from '../hooks/usePubPhotoUrl';
 import './HeroHeader.css';
 
 type HeroHeaderProps = {
