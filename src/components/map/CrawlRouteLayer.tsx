@@ -1,6 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { Marker, Polyline, useMap } from 'react-leaflet';
-import { fitPadding, getCrawlIcon } from './mapIcons';
+import { FIT_MAX_ZOOM, fitPadding, getCrawlIcon } from './mapIcons';
+
+// The crawl's colour, as in Crawl.css
+const ROUTE_COLOUR = '#db2777';
+// Above the pub markers (the selected one is raised by 1000): the start,
+// then the numbered stops on top
+const START_Z_OFFSET = 1900;
+const STOP_Z_OFFSET = 2000;
 
 /** A crawl's route, ready to draw */
 export type CrawlRoute = {
@@ -53,7 +60,7 @@ export const CrawlRouteLayer = ({ route, fitKey, onSelect }: CrawlRouteLayerProp
   useEffect(() => {
     const route = latestPoints.current;
     if (fitKey > 0 && route.length > 0) {
-      map.fitBounds(route, { ...fitPadding(), maxZoom: 15 });
+      map.fitBounds(route, { ...fitPadding(), maxZoom: FIT_MAX_ZOOM });
     }
   }, [fitKey, map]);
 
@@ -63,7 +70,7 @@ export const CrawlRouteLayer = ({ route, fitKey, onSelect }: CrawlRouteLayerProp
         <Polyline
           key={index}
           positions={line.positions}
-          pathOptions={{ color: '#db2777', weight: 4, opacity: 0.8, dashArray: line.dashed ? '8 8' : undefined }}
+          pathOptions={{ color: ROUTE_COLOUR, weight: 4, opacity: 0.8, dashArray: line.dashed ? '8 8' : undefined }}
           interactive={false}
         />
       ))}
@@ -71,7 +78,7 @@ export const CrawlRouteLayer = ({ route, fitKey, onSelect }: CrawlRouteLayerProp
         <Marker
           position={[route.start.lat, route.start.lon]}
           icon={getCrawlIcon('🏁', 'start')}
-          zIndexOffset={1900}
+          zIndexOffset={START_Z_OFFSET}
           title={`Start: ${route.start.label}`}
         />
       )}
@@ -80,7 +87,7 @@ export const CrawlRouteLayer = ({ route, fitKey, onSelect }: CrawlRouteLayerProp
           key={stop.pubId}
           position={[stop.lat, stop.lon]}
           icon={getCrawlIcon(stop.done ? '✓' : String(stop.number), stop.done ? 'done' : 'stop')}
-          zIndexOffset={2000}
+          zIndexOffset={STOP_Z_OFFSET}
           title={`${stop.number}. ${stop.name}`}
           eventHandlers={{ click: () => onSelect(stop.pubId) }}
         />

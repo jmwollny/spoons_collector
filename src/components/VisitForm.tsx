@@ -5,6 +5,11 @@ import { PhotoField } from './visit/PhotoField';
 import type { PubLocation } from '../types';
 import type { VisitFormState } from '../hooks/useVisitEditor';
 import './VisitForm.css';
+import { MAX_RATING } from '../visits';
+
+// The longest drink or company, and notes, a visit keeps
+const SHORT_TEXT_MAX_LENGTH = 80;
+const NOTES_MAX_LENGTH = 500;
 
 type VisitFormProps = {
   locations: PubLocation[];
@@ -75,7 +80,7 @@ export const VisitForm = ({
         />
       </label>
 
-      <StarRating maxRating={3} rating={form.rating} onClicked={onRatingUpdated} />
+      <StarRating maxRating={MAX_RATING} rating={form.rating} onClicked={onRatingUpdated} />
 
       <div className="visit-form-row">
         <label>
@@ -85,7 +90,7 @@ export const VisitForm = ({
             value={form.drink}
             onChange={setText('drink')}
             placeholder="e.g. Abbot Ale"
-            maxLength={80}
+            maxLength={SHORT_TEXT_MAX_LENGTH}
           />
         </label>
         <label>
@@ -95,7 +100,7 @@ export const VisitForm = ({
             value={form.company}
             onChange={setText('company')}
             placeholder="e.g. Sam and Alex"
-            maxLength={80}
+            maxLength={SHORT_TEXT_MAX_LENGTH}
           />
         </label>
       </div>
@@ -106,7 +111,7 @@ export const VisitForm = ({
           value={form.notes}
           onChange={setText('notes')}
           rows={2}
-          maxLength={500}
+          maxLength={NOTES_MAX_LENGTH}
           placeholder="Anything to remember"
         />
       </label>

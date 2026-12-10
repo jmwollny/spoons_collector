@@ -88,6 +88,7 @@ export const isVisitEntry = (value: unknown): value is VisitEntry => {
     typeof visit.rating === 'number' &&
     Number.isInteger(visit.rating) &&
     visit.rating >= -1 &&
+    // 0 to MAX_RATING - 1 (see visits.ts, which imports this module)
     visit.rating <= 2 &&
     // Optional extras, from version 3
     ['drink', 'company', 'notes'].every(

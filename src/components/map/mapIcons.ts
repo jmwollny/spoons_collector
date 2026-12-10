@@ -3,6 +3,8 @@ import L from 'leaflet';
 
 // Zoom used when a pub is selected: about a town's width
 export const PUB_ZOOM = 12;
+// The closest a zoom to fit several points (a route, the user and a pub) goes
+export const FIT_MAX_ZOOM = 15;
 // From this zoom in, every pub is shown individually rather than grouped
 export const UNGROUPED_FROM_ZOOM = 10;
 

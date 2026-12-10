@@ -15,6 +15,7 @@ import { MonthChart } from './stats/MonthChart';
 import { YearInSpoons } from './stats/YearInSpoons';
 import './Stats.css';
 import { Emoji } from './Emoji';
+import { MAX_RATING } from '../visits';
 
 type StatsPanelProps = {
   visits: VisitEntry[];
@@ -69,7 +70,7 @@ export const StatsPanel = ({ visits, pubsById, today, ref }: StatsPanelProps): R
                 ) : (
                   <>
                     {stats.averageStars.toFixed(1)} <Emoji symbol="★" />
-                    <span className="visually-hidden"> stars out of 3</span>
+                    <span className="visually-hidden"> stars out of {MAX_RATING}</span>
                   </>
                 )}
               </dd>

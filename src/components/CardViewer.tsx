@@ -12,6 +12,10 @@ import { CardViewerActions } from './viewer/CardViewerActions';
 import './CardViewer.css';
 import { usePubPhotoUrl } from '../hooks/usePubPhotoUrl';
 
+// How far a finger has to move to step to another pub, or to close the card
+const SWIPE_SIDEWAYS_PX = 60;
+const SWIPE_DOWN_PX = 90;
+
 type CardViewerProps = {
   pub: PubLocation;
   rating: number;
@@ -62,7 +66,7 @@ export const CardViewer = ({
   const { touchHandlers, wasSwipe } = useSwipe(
     { onLeft: trail.goNext, onRight: trail.goPrevious, onDown: onClose },
     // A vertical swipe inside the history is the user scrolling it
-    { horizontalPx: 60, verticalPx: 90, ignoreVerticalWithin: '.card-back-text' },
+    { horizontalPx: SWIPE_SIDEWAYS_PX, verticalPx: SWIPE_DOWN_PX, ignoreVerticalWithin: '.card-back-text' },
   );
 
   const toggleFlip = (): void => setFlipped((current) => !current);

@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useMap } from 'react-leaflet';
-import { fitPadding, PUB_ZOOM } from '../components/map/mapIcons';
+import { FIT_MAX_ZOOM, fitPadding, PUB_ZOOM } from '../components/map/mapIcons';
+
+// Space between the pub sheet and the bottom of the map's visible part
+const SHEET_GAP_PX = 22;
 
 type MapCameraOptions = {
   // The selected pub's position, if it's on the map
@@ -59,7 +62,7 @@ export const useMapCamera = ({ selected, userPosition, expanded }: MapCameraOpti
     // On phones the pub sheet covers the bottom of the map, so centre the
     // pub in the part that's still showing above it
     const sheet = map.getContainer().parentElement?.querySelector<HTMLElement>('.map-pub-sheet');
-    const covered = sheet && sheet.offsetParent !== null ? sheet.offsetHeight + 22 : 0;
+    const covered = sheet && sheet.offsetParent !== null ? sheet.offsetHeight + SHEET_GAP_PX : 0;
     const centre = map.unproject(map.project([selectedLat, selectedLon], zoom).add([0, covered / 2]), zoom);
     if (zoom === map.getZoom()) {
       map.panTo(centre);
@@ -85,7 +88,7 @@ export const useMapCamera = ({ selected, userPosition, expanded }: MapCameraOpti
         [userPosition.lat, userPosition.lon],
         [lat, lon],
       ],
-      { ...fitPadding(), maxZoom: 15 },
+      { ...fitPadding(), maxZoom: FIT_MAX_ZOOM },
     );
   }, [userPosition, map]);
 };

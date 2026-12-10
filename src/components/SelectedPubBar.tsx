@@ -6,6 +6,9 @@ import SpoonCard from './SpoonCard';
 import { PubBarInfo } from './sheet/PubBarInfo';
 import { usePubPhotoUrl } from '../hooks/usePubPhotoUrl';
 
+// How far a finger has to move along the bar to count as a swipe
+const SWIPE_PX = 40;
+
 type SelectedPubBarProps = {
   pub: PubLocation;
   visitCount: number;
@@ -34,7 +37,7 @@ export const SelectedPubBar = ({ pub, visitCount, date, trail, onOpen }: Selecte
       onUp: () => setIsOpen(true),
       onDown: () => setIsOpen(false),
     },
-    { horizontalPx: 40, verticalPx: 40 },
+    { horizontalPx: SWIPE_PX, verticalPx: SWIPE_PX },
   );
 
   // A tap opens the full-size card, unless it ended a swipe

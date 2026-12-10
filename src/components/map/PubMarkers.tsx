@@ -4,6 +4,11 @@ import { Marker } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import { createClusterIcon, getMarkerIcon, UNGROUPED_FROM_ZOOM } from './mapIcons';
 
+// How close pubs gather into one numbered bubble when zoomed out
+const CLUSTER_RADIUS_PX = 45;
+// Keeps the selected pub's marker on top of its neighbours
+const SELECTED_Z_OFFSET = 1000;
+
 export type MapPub = {
   id: number;
   name: string;
@@ -58,7 +63,7 @@ export const PubMarkers = ({ pubs, visitedIds, selectedId, onSelect }: PubMarker
     <MarkerClusterGroup
       chunkedLoading
       showCoverageOnHover={false}
-      maxClusterRadius={45}
+      maxClusterRadius={CLUSTER_RADIUS_PX}
       disableClusteringAtZoom={UNGROUPED_FROM_ZOOM}
       iconCreateFunction={createClusterIcon}
     >
@@ -69,7 +74,7 @@ export const PubMarkers = ({ pubs, visitedIds, selectedId, onSelect }: PubMarker
             key={pub.id}
             position={positionOf(pub)}
             icon={getMarkerIcon(pub.rarity, visitedIds.has(pub.id), isSelected)}
-            zIndexOffset={isSelected ? 1000 : 0}
+            zIndexOffset={isSelected ? SELECTED_Z_OFFSET : 0}
             title={`${pub.name}, ${pub.city}`}
             eventHandlers={handlersFor(pub.id)}
           />

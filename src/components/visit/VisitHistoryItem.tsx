@@ -5,6 +5,9 @@ import { usePhotoUrl } from '../../hooks/usePhotoUrl';
 import StarRating from '../StarRating';
 import { Modal } from '../Modal';
 import { Emoji } from '../Emoji';
+import { MAX_RATING } from '../../visits';
+
+const STAR_SIZE_PX = 16;
 
 type VisitHistoryItemProps = {
   visit: VisitEntry;
@@ -39,7 +42,7 @@ export const VisitHistoryItem = ({ visit, pubName, onEdit, onDelete }: VisitHist
         )}
         <div className="visit-history-details">
           <strong>{date}</strong>
-          <StarRating rating={visit.rating} maxRating={3} disabled={true} size={16} />
+          <StarRating rating={visit.rating} maxRating={MAX_RATING} disabled={true} size={STAR_SIZE_PX} />
           {extras.length > 0 && (
             <span className="visit-history-extras">
               {extras.map((extra, index) => (

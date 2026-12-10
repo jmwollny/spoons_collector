@@ -1,5 +1,8 @@
 import { Circle, CircleMarker, Tooltip } from 'react-leaflet';
 
+// The usual blue of a "you are here" dot, as on most maps
+const LOCATION_BLUE = '#2563eb';
+
 type UserLocationLayerProps = {
   // Where Near me found the user
   userPosition?: { lat: number; lon: number } | null;
@@ -17,7 +20,7 @@ export const UserLocationLayer = ({ userPosition, livePosition }: UserLocationLa
         <Circle
           center={[livePosition.lat, livePosition.lon]}
           radius={livePosition.accuracy}
-          pathOptions={{ color: '#2563eb', weight: 1, opacity: 0.4, fillOpacity: 0.1 }}
+          pathOptions={{ color: LOCATION_BLUE, weight: 1, opacity: 0.4, fillOpacity: 0.1 }}
           interactive={false}
         />
       )}
@@ -25,7 +28,7 @@ export const UserLocationLayer = ({ userPosition, livePosition }: UserLocationLa
         <CircleMarker
           center={[dot.lat, dot.lon]}
           radius={8}
-          pathOptions={{ color: '#ffffff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 }}
+          pathOptions={{ color: '#ffffff', weight: 3, fillColor: LOCATION_BLUE, fillOpacity: 1 }}
         >
           <Tooltip>You are here</Tooltip>
         </CircleMarker>

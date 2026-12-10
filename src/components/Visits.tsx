@@ -7,6 +7,12 @@ import { GalleryCard } from './GalleryCard';
 import { VirtualCardGrid } from './VirtualCardGrid';
 import './Visits.css';
 
+// The card grid: columns at least 14rem wide, 1rem apart, and rows about a
+// medium card tall until measured
+const CARD_MIN_WIDTH_PX = 224;
+const CARD_GAP_PX = 16;
+const CARD_ROW_HEIGHT_PX = 420;
+
 const NO_VISITS: VisitEntry[] = [];
 
 type VisitsProps = {
@@ -80,10 +86,9 @@ export const Visits = ({
         className="visits-cards-grid"
         items={sortedPubs}
         getKey={(pub) => pub.id}
-        // 14rem
-        minColumnWidth={224}
-        gap={16}
-        estimatedRowHeight={420}
+        minColumnWidth={CARD_MIN_WIDTH_PX}
+        gap={CARD_GAP_PX}
+        estimatedRowHeight={CARD_ROW_HEIGHT_PX}
         pageScrollQuery="(max-width: 600px)"
         // A new search, filter or sort starts from the top of the list
         scrollResetKey={`${filterKey}|${sortBy}`}

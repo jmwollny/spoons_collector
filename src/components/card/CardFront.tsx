@@ -2,6 +2,9 @@ import StarRating from '../StarRating';
 import { formatMiles } from '../../utils';
 import { CardHeader } from './CardHeader';
 import { StatRow } from './StatRow';
+import { MAX_RATING } from '../../visits';
+
+const STAR_SIZE_PX = 20;
 
 export type CardFrontProps = {
   name: string;
@@ -74,7 +77,7 @@ export const CardFront = ({
         <>
           <StatRow label={visitCount > 1 ? 'Last visit' : 'Visit date'}>{date || 'Not visited'}</StatRow>
           <StatRow label="Rating">
-            <StarRating size={20} disabled={true} maxRating={3} rating={rating} />
+            <StarRating size={STAR_SIZE_PX} disabled={true} maxRating={MAX_RATING} rating={rating} />
           </StatRow>
         </>
       )}

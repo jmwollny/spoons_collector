@@ -12,6 +12,9 @@ export const legacyStorageKey = 'spoons-collector-v1';
 // view's storage being cleared; in a browser it's local storage again.
 const preferencesKey = 'visits-v2';
 
+// Ratings are 1 to 3 stars, stored as 0 to MAX_RATING - 1 (-1 for none)
+export const MAX_RATING = 3;
+
 type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem'>;
 
 // Where stored visits that couldn't be read are kept

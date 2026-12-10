@@ -1,6 +1,9 @@
 import type { PubLocation, VisitEntry } from '../types';
 import { formatDate } from '../utils';
 import StarRating from './StarRating';
+import { MAX_RATING } from '../visits';
+
+const STAR_SIZE_PX = 14;
 
 type SelectedPubSummaryProps = {
   pub: PubLocation;
@@ -25,7 +28,7 @@ export const SelectedPubSummary = ({ pub, visits }: SelectedPubSummaryProps): Re
           <>
             <strong className="details-value">{formatDate(latest.date)}</strong>
             <span className="details-divider">·</span>
-            <StarRating rating={latest.rating} maxRating={3} disabled={true} size={14} />
+            <StarRating rating={latest.rating} maxRating={MAX_RATING} disabled={true} size={STAR_SIZE_PX} />
             {visits.length > 1 && (
               <>
                 <span className="details-divider">·</span>
