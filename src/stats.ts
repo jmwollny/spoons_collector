@@ -100,7 +100,13 @@ export type FavouritePubResult = {
   visits: number;
 };
 
-/** The pub visited most (the most recently visited, on a tie) */
+/** A pub needs this many visits to count as a favourite */
+const MIN_FAVOURITE_VISITS = 2;
+
+/**
+ * The pub visited most (the most recently visited, on a tie), or null if no
+ * pub has been visited at least twice
+ */
 export const favouritePub = (visits: VisitEntry[], pubsById: Map<number, PubLocation>): FavouritePubResult | null => {
   const counts = new Map<number, { visits: number; latest: string }>();
   for (const visit of visits) {
@@ -113,7 +119,7 @@ export const favouritePub = (visits: VisitEntry[], pubsById: Map<number, PubLoca
   let best: { pub: PubLocation; visits: number; latest: string } | null = null;
   for (const [pubId, entry] of counts) {
     const pub = pubsById.get(pubId);
-    if (!pub) continue;
+    if (!pub || entry.visits < MIN_FAVOURITE_VISITS) continue;
     if (!best || entry.visits > best.visits || (entry.visits === best.visits && entry.latest > best.latest)) {
       best = { pub, ...entry };
     }
@@ -180,21 +186,30 @@ export type FavouriteDrinkResult = {
   count: number;
 };
 
-/** The drink named most often, ignoring case, or null */
+/**
+ * The drink named most often, ignoring case (the most recently drunk, on a
+ * tie), or null
+ */
 export const favouriteDrink = (visits: VisitEntry[]): FavouriteDrinkResult | null => {
-  const counts = new Map<string, { name: string; count: number }>();
+  const counts = new Map<string, { name: string; count: number; latest: string }>();
   for (const visit of visits) {
     const name = visit.drink?.trim();
     if (!name) continue;
     const key = name.toLowerCase();
-    const entry = counts.get(key) ?? { name, count: 0 };
-    counts.set(key, { name: entry.name, count: entry.count + 1 });
+    const entry = counts.get(key) ?? { name, count: 0, latest: '' };
+    counts.set(key, {
+      name: entry.name,
+      count: entry.count + 1,
+      latest: visit.date > entry.latest ? visit.date : entry.latest,
+    });
   }
-  let best: { name: string; count: number } | null = null;
+  let best: { name: string; count: number; latest: string } | null = null;
   for (const entry of counts.values()) {
-    if (!best || entry.count > best.count) best = entry;
+    if (!best || entry.count > best.count || (entry.count === best.count && entry.latest > best.latest)) {
+      best = entry;
+    }
   }
-  return best;
+  return best && { name: best.name, count: best.count };
 };
 
 /** Years with at least one visit, newest first */

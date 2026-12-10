@@ -75,7 +75,11 @@ describe('favouritePub', () => {
   });
 
   it('ignores pubs no longer in the data', () => {
-    expect(favouritePub([visit(999, '2026-01-01')], samplePubsById)).toBeNull();
+    expect(favouritePub([visit(999, '2026-01-01'), visit(999, '2026-02-01')], samplePubsById)).toBeNull();
+  });
+
+  it('needs a pub visited at least twice', () => {
+    expect(favouritePub([visit(1, '2026-01-01'), visit(2, '2026-02-01')], samplePubsById)).toBeNull();
   });
 });
 
@@ -119,6 +123,17 @@ describe('averageStars and favouriteDrink', () => {
     ];
     expect(favouriteDrink(visits)).toEqual({ name: 'Abbot Ale', count: 2 });
   });
+
+  it('picks the most recently drunk on a tie, whatever the order', () => {
+    const visits = [
+      visit(1, '2026-03-01', { drink: 'Ruddles' }),
+      visit(1, '2026-01-01', { drink: 'Abbot Ale' }),
+      visit(1, '2026-02-01', { drink: 'Ruddles' }),
+      visit(1, '2026-04-01', { drink: 'Abbot Ale' }),
+    ];
+    expect(favouriteDrink(visits)?.name).toBe('Abbot Ale');
+    expect(favouriteDrink(visits.reverse())?.name).toBe('Abbot Ale');
+  });
 });
 
 describe('yearInSpoons', () => {
@@ -137,7 +152,8 @@ describe('yearInSpoons', () => {
       // The Cuthbert Brodrick was first visited in 2025
       newPubs: 2,
       regions: 2,
-      favourite: { pub: samplePubsById.get(4), visits: 1 },
+      // No pub was visited twice in 2026
+      favourite: null,
       bestMonth: { label: 'Mar', visits: 2 },
       rarest: samplePubsById.get(4),
       // 3, 2 and 3 stars (test visits default to 3)
