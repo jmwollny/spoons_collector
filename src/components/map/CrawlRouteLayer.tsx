@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Marker, Polyline, useMap } from 'react-leaflet';
 import { fitPadding, getCrawlIcon } from './mapIcons';
 
@@ -42,13 +42,19 @@ export const CrawlRouteLayer = ({ route, fitKey, onSelect }: CrawlRouteLayerProp
       ]
     : [{ positions: points, dashed: true }];
 
+  // The route's points, for the zoom below, which runs only when asked, not
+  // whenever a stop is ticked off
+  const latestPoints = useRef(points);
+  useEffect(() => {
+    latestPoints.current = points;
+  });
+
   // Zoom to the whole route when asked: on planning it, or Show route
   useEffect(() => {
-    if (fitKey > 0 && points.length > 0) {
-      map.fitBounds(points, { ...fitPadding(), maxZoom: 15 });
+    const route = latestPoints.current;
+    if (fitKey > 0 && route.length > 0) {
+      map.fitBounds(route, { ...fitPadding(), maxZoom: 15 });
     }
-    // Only when asked, not whenever a stop is ticked off
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey, map]);
 
   return (

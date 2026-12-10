@@ -68,18 +68,24 @@ export const useMapCamera = ({ selected, userPosition, expanded }: MapCameraOpti
     }
   }, [selectedLat, selectedLon, map]);
 
+  // The selected pub, read by the Near me zoom below, which shouldn't run
+  // again when the user picks another pub
+  const latestSelected = useRef({ lat: selectedLat, lon: selectedLon });
+  useEffect(() => {
+    latestSelected.current = { lat: selectedLat, lon: selectedLon };
+  });
+
   // After Near me, zoom to show both the user and the pub it picked.
   // Declared after the effect above so this view wins when both change.
   useEffect(() => {
-    if (!userPosition || selectedLat === undefined || selectedLon === undefined) return;
+    const { lat, lon } = latestSelected.current;
+    if (!userPosition || lat === undefined || lon === undefined) return;
     map.fitBounds(
       [
         [userPosition.lat, userPosition.lon],
-        [selectedLat, selectedLon],
+        [lat, lon],
       ],
       { ...fitPadding(), maxZoom: 15 },
     );
-    // Only when the position changes, not when the user picks another pub
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userPosition, map]);
 };

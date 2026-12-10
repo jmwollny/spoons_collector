@@ -77,15 +77,21 @@ export const useLiveArrival = ({
     }
   }, [selectedId]);
 
+  // Read by the effect below, which runs only when the user arrives
+  // somewhere new
+  const latest = useRef({ isCrawlMode, crawlIndex, selectAnyPub });
+  useEffect(() => {
+    latest.current = { isCrawlMode, crawlIndex, selectAnyPub };
+  });
+
   useEffect(() => {
     if (arrivedPubId === null) return;
+    const { isCrawlMode, crawlIndex, selectAnyPub } = latest.current;
     const isCrawlStop = isCrawlMode && crawlIndex !== -1;
     if (!userHasChosenPub.current || isCrawlStop) {
       autoSelectedPubId.current = arrivedPubId;
       selectAnyPub(arrivedPubId);
     }
-    // Only when the user arrives somewhere new
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arrivedPubId]);
 
   // The banner: not for a pub dismissed, or already checked in at today

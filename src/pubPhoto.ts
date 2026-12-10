@@ -36,9 +36,8 @@ export const usePubPhotoUrl = (pub: PhotoPub, online = PHOTOS_ONLINE): string | 
 
   useEffect(() => {
     if (keeps && url && !kept) void keepPubPhoto(pub);
-    // pub's photo is fixed by its id
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keeps, url, kept, pub.id]);
+    // Pubs come from the data, the same object each render
+  }, [keeps, url, kept, pub]);
 
   return kept ?? url;
 };

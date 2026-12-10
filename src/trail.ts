@@ -43,8 +43,10 @@ export const usePubTrail = (
 
   // The trail only counts while it's at the selected pub; otherwise the
   // user has moved elsewhere and a new trail starts there
-  const current: Trail =
-    trail.ids[trail.index] === selectedId ? trail : { ids: [selectedId], index: 0 };
+  const current = useMemo(
+    (): Trail => (trail.ids[trail.index] === selectedId ? trail : { ids: [selectedId], index: 0 }),
+    [trail, selectedId],
+  );
 
   const selected = pubsById.get(selectedId);
 
@@ -68,17 +70,14 @@ export const usePubTrail = (
       }
     }
     return nearest;
-    // `current` is rebuilt each render; its contents are what matter
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, candidates, pubsById, current.ids.join(','), current.index]);
+  }, [selected, candidates, pubsById, current]);
 
   const previous = useMemo((): TrailStep | null => {
     const back = current.ids[current.index - 1];
     const pub = back === undefined ? undefined : pubsById.get(back);
     if (!pub || !selected) return null;
     return { pub, miles: distanceMiles(selected.lat, selected.lon, pub.lat, pub.lon) };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, pubsById, current.ids.join(','), current.index]);
+  }, [selected, pubsById, current]);
 
   const goNext = (): void => {
     if (!next) return;

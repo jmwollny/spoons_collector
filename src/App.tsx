@@ -111,7 +111,7 @@ function App({ data }: { data: PubData }): React.JSX.Element {
     } catch (error) {
       return { crawl: null, error: error instanceof Error ? error.message : String(error) };
     }
-    // Decoded once per code
+    // Decoded once per code, as it arrives, whatever changes afterwards
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [incoming.code]);
 

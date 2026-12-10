@@ -7,6 +7,7 @@
   ],
   "rules": {
     "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
     "typescript/explicit-function-return-type": "error",
     "react/only-export-components": [
       "warn",
