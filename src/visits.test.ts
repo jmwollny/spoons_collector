@@ -1,10 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { legacyStorageKey, loadVisits, reconcileVisits, storageKey } from './visits';
+import { legacyStorageKey, loadVisits, reconcileVisits, storageKey, unreadableKey } from './visits';
 import { makePub, makeVisit } from './test/pubs';
 
-const storageWith = (items: Record<string, unknown>) => ({
-  getItem: (key: string) => (key in items ? JSON.stringify(items[key]) : null),
-});
+const storageWith = (items: Record<string, unknown>) => {
+  const written: Record<string, string> = {};
+  return {
+    written,
+    getItem: (key: string) => (key in items ? JSON.stringify(items[key]) : null),
+    setItem: (key: string, value: string) => {
+      written[key] = value;
+    },
+  };
+};
+
+// Storage holding raw text, which may not be JSON at all
+const storageWithText = (text: string) => {
+  const written: Record<string, string> = {};
+  return {
+    written,
+    getItem: (key: string) => (key === storageKey ? text : null),
+    setItem: (key: string, value: string) => {
+      written[key] = value;
+    },
+  };
+};
 
 // Wetherspoon id 1783 used to be recorded as OSM id 1783000 (see makePub)
 const pubs = [makePub(1783, 53.8, -1.55), makePub(1786, 53.801, -1.55)];
@@ -31,6 +50,27 @@ describe('loadVisits', () => {
     const v2 = [makeVisit(1786, '2026-03-01')];
     const v1 = [makeVisit(1783000, '2026-01-01')];
     expect(loadVisits(pubs, storageWith({ [storageKey]: v2, [legacyStorageKey]: v1 }))).toEqual(v2);
+  });
+
+  it('starts empty, keeping the text aside, when the saved visits are unreadable', () => {
+    for (const text of ['{not json', 'null', '"visits"', '{"id":"a"}']) {
+      const storage = storageWithText(text);
+      expect(loadVisits(pubs, storage)).toEqual([]);
+      expect(storage.written[unreadableKey]).toBe(text);
+    }
+  });
+
+  it('keeps the readable visits, leaving out broken ones', () => {
+    const good = makeVisit(1783, '2026-11-01');
+    const storage = storageWith({ [storageKey]: [good, { id: 'broken', date: 'yesterday' }, null] });
+    expect(loadVisits(pubs, storage)).toEqual([good]);
+    expect(storage.written[unreadableKey]).toBeDefined();
+  });
+
+  it("doesn't set anything aside when the saved visits are fine", () => {
+    const storage = storageWith({ [storageKey]: [makeVisit(1783, '2026-11-01')] });
+    loadVisits(pubs, storage);
+    expect(storage.written).toEqual({});
   });
 
   it('starts empty', () => {

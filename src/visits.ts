@@ -1,6 +1,6 @@
 import { Preferences } from '@capacitor/preferences';
 import type { PubLocation, VisitEntry } from './types';
-import { mergeVisits } from './backup';
+import { isVisitEntry, mergeVisits } from './backup';
 
 // v1 recorded visits against OSM ids; v2 records them against Wetherspoon ids
 export const storageKey = 'spoons-collector-v2';
@@ -11,7 +11,29 @@ export const legacyStorageKey = 'spoons-collector-v1';
 // view's storage being cleared; in a browser it's local storage again.
 const preferencesKey = 'visits-v2';
 
-type Storage = Pick<globalThis.Storage, 'getItem'>;
+type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem'>;
+
+// Where stored visits that couldn't be read are kept
+export const unreadableKey = 'spoons-collector-v2-unreadable';
+
+type StoredVisits = {
+  // The visits that could be read
+  visits: VisitEntry[];
+  // Whether anything was left out: bad JSON, not a list, or broken visits
+  isDamaged: boolean;
+};
+
+/** Reads visits from stored JSON, leaving out anything unreadable */
+const parseStoredVisits = (text: string): StoredVisits => {
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (!Array.isArray(parsed)) return { visits: [], isDamaged: true };
+    const visits = parsed.filter(isVisitEntry);
+    return { visits, isDamaged: visits.length !== parsed.length };
+  } catch {
+    return { visits: [], isDamaged: true };
+  }
+};
 
 /**
  * Reads the saved visits from local storage. The first time this version
@@ -22,7 +44,13 @@ type Storage = Pick<globalThis.Storage, 'getItem'>;
 export const loadVisits = (locations: PubLocation[], storage: Storage): VisitEntry[] => {
   const saved = storage.getItem(storageKey);
   if (saved) {
-    return JSON.parse(saved) as VisitEntry[];
+    const { visits, isDamaged } = parseStoredVisits(saved);
+    if (isDamaged) {
+      // Keep what couldn't be read before it's overwritten, in case it can
+      // be recovered by hand; the second copy fills in what it can
+      storage.setItem(unreadableKey, saved);
+    }
+    return visits;
   }
 
   const legacy = storage.getItem(legacyStorageKey);
@@ -33,7 +61,7 @@ export const loadVisits = (locations: PubLocation[], storage: Storage): VisitEnt
   const idsByOsmId = new globalThis.Map(
     locations.map((location) => [location.osmId, location.id]),
   );
-  return (JSON.parse(legacy) as VisitEntry[]).flatMap((visit) => {
+  return parseStoredVisits(legacy).visits.flatMap((visit) => {
     const id = idsByOsmId.get(visit.locationId);
     return id === undefined ? [] : [{ ...visit, locationId: id }];
   });
@@ -42,7 +70,7 @@ export const loadVisits = (locations: PubLocation[], storage: Storage): VisitEnt
 /** The visits in the second copy, or null if there isn't one */
 export const loadVisitsCopy = async (): Promise<VisitEntry[] | null> => {
   const { value } = await Preferences.get({ key: preferencesKey });
-  return value ? (JSON.parse(value) as VisitEntry[]) : null;
+  return value ? parseStoredVisits(value).visits : null;
 };
 
 export const saveVisitsCopy = (visits: VisitEntry[]): Promise<void> =>

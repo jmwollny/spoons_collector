@@ -47,7 +47,7 @@ const sanitisePhotos = (value: unknown, visits: VisitEntry[]): BackupPhotos => {
   );
 };
 
-const isVisitEntry = (value: unknown): value is VisitEntry => {
+export const isVisitEntry = (value: unknown): value is VisitEntry => {
   if (typeof value !== 'object' || value === null) {
     return false;
   }

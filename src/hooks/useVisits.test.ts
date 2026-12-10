@@ -48,6 +48,14 @@ describe('useVisits', () => {
     expect(result.current.statsFor(3)).toEqual({ count: 0, rating: -1, date: null });
   });
 
+  it('brings visits back from the second copy when local storage is unreadable', async () => {
+    const visit = makeVisit(1, '2026-10-01');
+    await Preferences.set({ key: copyKey, value: JSON.stringify([visit]) });
+    window.localStorage.setItem(storageKey, '{not json');
+    const { result } = renderHook(() => useVisits(samplePubs));
+    await waitFor(() => expect(result.current.visits).toEqual([visit]));
+  });
+
   it("restores a backup's visits without undoing visits added since", async () => {
     window.localStorage.setItem(storageKey, JSON.stringify([makeVisit(1, '2026-10-01', { id: 'here' })]));
     const { result } = renderHook(() => useVisits(samplePubs));
