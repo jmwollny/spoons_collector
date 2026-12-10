@@ -87,7 +87,7 @@ describe('CrawlPanel', () => {
     renderPanel({ indexedVisits: { 1: [makeVisit(1, '2026-11-15')] } });
     expect(stops()[0]).toHaveClass('is-done');
     expect(within(stops()[0]).getByText('✓')).toBeInTheDocument();
-    expect(within(stops()[0]).queryByRole('button', { name: 'Check in' })).not.toBeInTheDocument();
+    expect(within(stops()[0]).queryByRole('button', { name: /^Check in at/ })).not.toBeInTheDocument();
     expect(stops()[1]).toHaveClass('is-next');
     expect(screen.getByRole('progressbar', { name: 'Pubs visited' })).toHaveAttribute('aria-valuenow', '1');
   });
@@ -99,7 +99,7 @@ describe('CrawlPanel', () => {
 
   it('checks in at, or shows, a stop', async () => {
     const handlers = renderPanel();
-    await userEvent.click(within(stops()[1]).getByRole('button', { name: 'Check in' }));
+    await userEvent.click(within(stops()[1]).getByRole('button', { name: /^Check in at/ }));
     expect(handlers.onCheckIn).toHaveBeenCalledWith(2);
     await userEvent.click(within(stops()[1]).getByText('The Hedley Verity'));
     expect(handlers.onSelectPub).toHaveBeenCalledWith(2);
@@ -186,17 +186,28 @@ describe('CrawlPanel', () => {
       expect(within(hidden).getByText('Mystery stop')).toBeInTheDocument();
       expect(hidden).not.toHaveTextContent('Hedley Verity');
       expect(hidden.querySelector('q')).toHaveTextContent('A uncommon Wetherspoon in Yorkshire and The Humber.');
-      expect(within(hidden).getByRole('button', { name: "I'm here" })).toBeInTheDocument();
+      expect(within(hidden).getByRole('button', { name: /^I'm here, at stop/ })).toBeInTheDocument();
       // A hidden stop can't be shown on the map
       expect(within(hidden).queryByRole('button', { name: /Hedley/ })).not.toBeInTheDocument();
       expect(screen.getByText(/Found stops score half as much again/)).toBeInTheDocument();
     });
 
+    it("names each stop's buttons, by pub, or by number while hidden", () => {
+      renderPanel({ crawl: hunt, hiddenIds: new Set([2]) });
+      expect(within(stops()[1]).getByRole('button', { name: 'Reveal stop 2' })).toBeInTheDocument();
+      expect(within(stops()[1]).getByRole('button', { name: "I'm here, at stop 2" })).toBeInTheDocument();
+    });
+
+    it('names a stop that has been found by its pub', () => {
+      renderPanel({ crawl: hunt, hiddenIds: new Set() });
+      expect(within(stops()[1]).getByRole('button', { name: 'Check in at The Hedley Verity' })).toBeInTheDocument();
+    });
+
     it('reveals a stop, or checks in on arriving', async () => {
       const handlers = renderPanel({ crawl: hunt, hiddenIds: new Set([2]) });
-      await userEvent.click(within(stops()[1]).getByRole('button', { name: 'Reveal' }));
+      await userEvent.click(within(stops()[1]).getByRole('button', { name: /^Reveal stop/ }));
       expect(handlers.onReveal).toHaveBeenCalledWith(2);
-      await userEvent.click(within(stops()[1]).getByRole('button', { name: "I'm here" }));
+      await userEvent.click(within(stops()[1]).getByRole('button', { name: /^I'm here, at stop/ }));
       expect(handlers.onCheckIn).toHaveBeenCalledWith(2);
     });
   });

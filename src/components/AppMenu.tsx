@@ -144,7 +144,7 @@ export const AppMenu = (props: AppMenuProps): React.JSX.Element => {
       {status && (
         <div className={`app-menu-status app-menu-status--${status.kind}`} role="status">
           <span>{status.text}</span>
-          <button type="button" onClick={clearStatus} aria-label="Dismiss">
+          <button type="button" onClick={clearStatus} aria-label="Dismiss backup message">
             ✕
           </button>
         </div>

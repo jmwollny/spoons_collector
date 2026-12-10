@@ -306,7 +306,7 @@ describe('AppMenu notes', () => {
     await choose('💾 Back up visits');
     act(() => vi.advanceTimersByTime(10000));
     expect(screen.getByRole('status')).toHaveTextContent("Couldn't save the backup: Disk full");
-    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss backup message' }));
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 });

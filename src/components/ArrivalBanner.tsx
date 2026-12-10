@@ -35,7 +35,12 @@ export const ArrivalBanner = ({ pub, crawlStop, onShow, onCheckIn, onDismiss }: 
     <button type="button" className="arrival-banner-check-in" onClick={onCheckIn}>
       Check in
     </button>
-    <button type="button" className="arrival-banner-dismiss" onClick={onDismiss} aria-label="Dismiss">
+    <button
+      type="button"
+      className="arrival-banner-dismiss"
+      onClick={onDismiss}
+      aria-label={`Dismiss: you're at ${pub.name}`}
+    >
       ✕
     </button>
   </div>

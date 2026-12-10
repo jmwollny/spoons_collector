@@ -10,7 +10,7 @@ export const MapToast = ({ message }: { message: string | null }): React.JSX.Ele
   return (
     <div className="map-toast" role="alert">
       <span>{message}</span>
-      <button type="button" onClick={() => setDismissed(message)} aria-label="Dismiss">
+      <button type="button" onClick={() => setDismissed(message)} aria-label="Dismiss location message">
         ✕
       </button>
     </div>

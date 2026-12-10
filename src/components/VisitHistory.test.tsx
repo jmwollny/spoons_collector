@@ -63,10 +63,16 @@ describe('VisitHistory', () => {
   it('edits or deletes the visit chosen', async () => {
     const { onEdit, onDelete } = renderHistory();
     const second = screen.getAllByRole('listitem')[1];
-    await userEvent.click(within(second).getByRole('button', { name: 'Edit' }));
+    await userEvent.click(within(second).getByRole('button', { name: /^Edit visit on/ }));
     expect(onEdit).toHaveBeenCalledWith(visits[1]);
-    await userEvent.click(within(second).getByRole('button', { name: 'Delete' }));
+    await userEvent.click(within(second).getByRole('button', { name: /^Delete visit on/ }));
     expect(onDelete).toHaveBeenCalledWith(visits[1]);
+  });
+
+  it("names each visit's buttons with its date, so they can be told apart", () => {
+    renderHistory();
+    expect(screen.getByRole('button', { name: 'Edit visit on 14 Nov 2026' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Delete visit on 1 Oct 2026' })).toBeInTheDocument();
   });
 
   it('adds another visit, or closes', async () => {

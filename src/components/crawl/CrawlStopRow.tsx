@@ -81,8 +81,15 @@ export const CrawlStopRow = ({
       <span className={`crawl-points ${isDone ? 'is-earned' : ''}`} title={isDone ? 'Points earned' : 'Points to earn'}>
         {points} pts
       </span>
+      {/* Named for their stop, as every row has its own; a hidden stop's
+          pub can't be named, so it goes by number */}
       {isHidden && (
-        <button type="button" className="crawl-reveal" onClick={() => onReveal(pub.id)}>
+        <button
+          type="button"
+          className="crawl-reveal"
+          onClick={() => onReveal(pub.id)}
+          aria-label={`Reveal stop ${index + 1}`}
+        >
           Reveal
         </button>
       )}
@@ -91,6 +98,7 @@ export const CrawlStopRow = ({
           type="button"
           className={`crawl-check-in ${isNext ? 'is-next' : ''}`}
           onClick={() => onCheckIn(pub.id)}
+          aria-label={isHidden ? `I'm here, at stop ${index + 1}` : `Check in at ${pub.name}`}
         >
           {isHidden ? "I'm here" : 'Check in'}
         </button>

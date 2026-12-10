@@ -50,7 +50,7 @@ describe('MapToast', () => {
   it('shows a message until dismissed', async () => {
     const { rerender } = render(<MapToast message="Location access is blocked." />);
     expect(screen.getByRole('alert')).toHaveTextContent('Location access is blocked.');
-    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss location message' }));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     // The same message stays dismissed; a new one shows
     rerender(<MapToast message="Location access is blocked." />);

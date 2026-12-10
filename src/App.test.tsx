@@ -147,14 +147,14 @@ describe('App', () => {
     await addVisit(user, 1);
     await user.click(screen.getByRole('button', { name: 'Visits (1)' }));
     const history = screen.getByRole('dialog', { name: 'Visits to The Cuthbert Brodrick' });
-    await user.click(within(history).getByRole('button', { name: 'Edit' }));
+    await user.click(within(history).getByRole('button', { name: /^Edit visit on/ }));
     const form = screen.getByRole('dialog', { name: 'Edit visit' });
     await user.click(within(form).getByRole('button', { name: 'Rate 3 out of 3' }));
     await user.click(within(form).getByRole('button', { name: 'Save changes' }));
     expect(within(summary() as HTMLElement).getByRole('img', { name: 'Rated 3 out of 3' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Visits (1)' }));
-    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    await user.click(screen.getByRole('button', { name: /^Delete visit on/ }));
     await user.click(screen.getByRole('button', { name: 'Delete visit' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(summary()).toHaveTextContent('Not visited yet');
@@ -212,7 +212,7 @@ describe('App', () => {
       await planCrawl(user);
       const panel = screen.getByRole('region', { name: 'Your Spoons crawl' });
       for (let stop = 0; stop < 2; stop++) {
-        await user.click(within(panel).getAllByRole('button', { name: 'Check in' })[0]);
+        await user.click(within(panel).getAllByRole('button', { name: /^Check in at/ })[0]);
         await user.click(screen.getByRole('button', { name: 'Save visit' }));
       }
       expect(within(panel).getByRole('status')).toHaveTextContent('🎉 Crawl complete!');
@@ -406,7 +406,7 @@ describe('App', () => {
       const user = renderApp();
       await user.click(screen.getByText('The Punch Bowl', { selector: '.arrival-banner strong' }));
       expect(summary()).toHaveTextContent('The Punch Bowl');
-      await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+      await user.click(screen.getByRole('button', { name: "Dismiss: you're at The Punch Bowl" }));
       expect(screen.queryByText("You're at")).not.toBeInTheDocument();
     });
 
@@ -481,15 +481,15 @@ describe('App', () => {
       await addVisit(user, 1);
       await addVisit(user, 2);
       await user.click(screen.getByRole('button', { name: 'Visits (2)' }));
-      await user.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
+      await user.click(screen.getAllByRole('button', { name: /^Delete visit on/ })[0]);
       await user.click(screen.getByRole('button', { name: 'Cancel' }));
       const stillOpen = screen.getByRole('dialog', { name: 'Visits to The Cuthbert Brodrick' });
-      expect(within(stillOpen).getAllByRole('button', { name: 'Edit' })).toHaveLength(2);
+      expect(within(stillOpen).getAllByRole('button', { name: /^Edit visit on/ })).toHaveLength(2);
 
-      await user.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
+      await user.click(screen.getAllByRole('button', { name: /^Delete visit on/ })[0]);
       await user.click(screen.getByRole('button', { name: 'Delete visit' }));
       const history = screen.getByRole('dialog', { name: 'Visits to The Cuthbert Brodrick' });
-      expect(within(history).getAllByRole('button', { name: 'Edit' })).toHaveLength(1);
+      expect(within(history).getAllByRole('button', { name: /^Edit visit on/ })).toHaveLength(1);
       await user.click(within(history).getByRole('button', { name: 'Close' }));
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Visits (1)' })).toBeEnabled();
@@ -561,7 +561,7 @@ describe('App', () => {
       // The first stop is the pub the crawl starts at; the second is a mystery
       expect(within(panel).getByText('Mystery stop')).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: '2. The Hedley Verity' })).not.toBeInTheDocument();
-      await user.click(within(panel).getByRole('button', { name: 'Reveal' }));
+      await user.click(within(panel).getByRole('button', { name: /^Reveal stop/ }));
       expect(within(panel).getByText('The Hedley Verity')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: '2. The Hedley Verity' })).toBeInTheDocument();
     });
@@ -591,7 +591,7 @@ describe('App', () => {
       await planWith(user, /Follow the streets/);
       const panel = screen.getByRole('region', { name: 'Your Spoons crawl' });
       for (let stop = 0; stop < 2; stop++) {
-        await user.click(within(panel).getAllByRole('button', { name: 'Check in' })[0]);
+        await user.click(within(panel).getAllByRole('button', { name: /^Check in at/ })[0]);
         await user.click(screen.getByRole('button', { name: 'Save visit' }));
       }
       // Both pubs new: Common 10 × 2 + breakfast 10, Uncommon 20 × 2

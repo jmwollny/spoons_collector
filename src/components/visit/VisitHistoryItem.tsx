@@ -43,10 +43,21 @@ export const VisitHistoryItem = ({ visit, pubName, onEdit, onDelete }: VisitHist
         </div>
       </div>
       <div className="visit-history-actions">
-        <button type="button" className="visit-form-close" onClick={() => onEdit(visit)}>
+        {/* Named with the date, as every visit has its own Edit and Delete */}
+        <button
+          type="button"
+          className="visit-form-close"
+          onClick={() => onEdit(visit)}
+          aria-label={`Edit visit on ${date}`}
+        >
           Edit
         </button>
-        <button type="button" className="visit-history-delete" onClick={() => onDelete(visit)}>
+        <button
+          type="button"
+          className="visit-history-delete"
+          onClick={() => onDelete(visit)}
+          aria-label={`Delete visit on ${date}`}
+        >
           Delete
         </button>
       </div>

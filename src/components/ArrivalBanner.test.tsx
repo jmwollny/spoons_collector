@@ -28,7 +28,7 @@ describe('ArrivalBanner', () => {
     render(<ArrivalBanner pub={leeds2} {...handlers} />);
     await userEvent.click(screen.getByText('The Hedley Verity'));
     await userEvent.click(screen.getByRole('button', { name: 'Check in' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Dismiss: you're at/ }));
     expect(handlers.onShow).toHaveBeenCalledOnce();
     expect(handlers.onCheckIn).toHaveBeenCalledOnce();
     expect(handlers.onDismiss).toHaveBeenCalledOnce();
