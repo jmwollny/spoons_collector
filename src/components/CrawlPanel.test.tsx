@@ -188,7 +188,7 @@ describe('CrawlPanel', () => {
       expect(hidden).toHaveClass('is-hidden');
       expect(within(hidden).getByText('Mystery stop')).toBeInTheDocument();
       expect(hidden).not.toHaveTextContent('Hedley Verity');
-      expect(hidden.querySelector('q')).toHaveTextContent('A uncommon Wetherspoon in Yorkshire and The Humber.');
+      expect(hidden.querySelector('q')).toHaveTextContent('An uncommon Wetherspoon in Yorkshire and The Humber.');
       expect(within(hidden).getByRole('button', { name: /^I'm here, at stop/ })).toBeInTheDocument();
       // A hidden stop can't be shown on the map
       expect(within(hidden).queryByRole('button', { name: /Hedley/ })).not.toBeInTheDocument();

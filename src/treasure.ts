@@ -26,11 +26,14 @@ const giveaways = (pub: PubLocation): string[] =>
 export const makeClue = (pub: PubLocation): string => {
   const history = pub.history.trim();
   if (history.length < 40) {
-    return `A ${pub.rarity.toLowerCase()} Wetherspoon in ${pub.region}.`;
+    const rarity = pub.rarity.toLowerCase();
+    return `${/^[aeiou]/.test(rarity) ? 'An' : 'A'} ${rarity} Wetherspoon in ${pub.region}.`;
   }
   let clue = history;
   for (const word of giveaways(pub)) {
-    clue = clue.replace(new RegExp(`\\b${escapeRegExp(word)}('s)?\\b`, 'giu'), BLANK);
+    // Word edges by any letter or digit, not \b, which only knows A to Z and
+    // so wouldn't blank out words like "Café" or "Tŷ"
+    clue = clue.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(word)}('s)?(?![\\p{L}\\p{N}])`, 'giu'), BLANK);
   }
   // The first sentence or two, up to a length that reads as a clue
   const sentences = clue.match(/[^.!?]+[.!?]+/g) ?? [clue];

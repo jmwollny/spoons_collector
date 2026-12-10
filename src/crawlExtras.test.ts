@@ -119,9 +119,28 @@ describe('treasure hunt clues', () => {
     expect(makeClue(long)).toMatch(/…$/);
   });
 
+  it('says "a" or "an" to suit the rarity', () => {
+    expect(makeClue(makePub(4, 0, 0, { history: '', rarity: 'Uncommon', region: 'Wales' }))).toBe(
+      'An uncommon Wetherspoon in Wales.',
+    );
+    expect(makeClue(makePub(4, 0, 0, { history: '', rarity: 'Rare', region: 'Wales' }))).toBe(
+      'A rare Wetherspoon in Wales.',
+    );
+  });
+
+  it('blanks out names that start or end with an accented letter', () => {
+    // Ending in é, and starting with Ŵ
+    const pub = makePub(5, 0, 0, {
+      name: 'Café Royal',
+      city: 'Ŵrecsam',
+      history: 'The Café Royal opened in Ŵrecsam in 1890, when Ŵrecsam was a small market town.',
+    });
+    expect(makeClue(pub)).toBe('The ▇▇▇ ▇▇▇ opened in ▇▇▇ in 1890, when ▇▇▇ was a small market town.');
+  });
+
   it('falls back to rarity and region without much history', () => {
     expect(makeClue(makePub(4, 0, 0, { history: 'Short.', rarity: 'Epic', region: 'Wales' }))).toBe(
-      'A epic Wetherspoon in Wales.',
+      'An epic Wetherspoon in Wales.',
     );
   });
 
