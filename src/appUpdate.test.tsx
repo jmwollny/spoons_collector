@@ -59,6 +59,17 @@ describe('useAppUpdate', () => {
     expect(fetch).toHaveBeenCalledOnce();
   });
 
+  it('asks GitHub again the same day if it was out of reach', async () => {
+    vi.mocked(fetch).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    const first = renderHook(() => useAppUpdate('2026-11-15'));
+    await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    first.unmount();
+    // Opened again later, now online
+    const { result } = renderHook(() => useAppUpdate('2026-11-15'));
+    await waitFor(() => expect(result.current.update?.version).toBe('1.2'));
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   it('says nothing when this is the latest version', async () => {
     vi.mocked(App.getInfo).mockResolvedValue({ version: '1.2' } as Awaited<ReturnType<typeof App.getInfo>>);
     const { result } = renderHook(() => useAppUpdate('2026-11-16'));

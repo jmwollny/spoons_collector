@@ -89,8 +89,10 @@ export const useAppUpdate = (today: string): UseAppUpdateResult => {
       let latest = readLatest();
       if (read(checkedKey) !== today) {
         const found = await fetchLatestRelease();
-        write(checkedKey, today);
+        // Only a check that got an answer counts for the day: offline (often,
+        // in a pub) or refused, it asks again next time the app opens
         if (found) {
+          write(checkedKey, today);
           latest = found;
           write(latestKey, JSON.stringify(found));
         }
