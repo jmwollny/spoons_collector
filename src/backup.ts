@@ -146,16 +146,27 @@ export const mergeVisits = (current: VisitEntry[], restored: VisitEntry[]): Merg
   return { visits, added, addedCount: added.length };
 };
 
+export type CollectedPhotos = {
+  photos: BackupPhotos;
+  // Visits marked as having a photo whose photo couldn't be read
+  unreadable: number;
+};
+
 /** The photos of the visits that have one on this device, for a backup */
-export const collectPhotos = async (visits: VisitEntry[]): Promise<BackupPhotos> => {
+export const collectPhotos = async (visits: VisitEntry[]): Promise<CollectedPhotos> => {
   const photos: BackupPhotos = {};
+  let unreadable = 0;
   // One at a time, so a long list of photos isn't all read at once
   for (const visit of visits) {
     if (!visit.hasPhoto) continue;
     const photo = await readPhotoBase64(visit.id);
-    if (photo) photos[visit.id] = photo;
+    if (photo) {
+      photos[visit.id] = photo;
+    } else {
+      unreadable++;
+    }
   }
-  return photos;
+  return { photos, unreadable };
 };
 
 const backupFileName = (date: string): string => `spoons-collector-backup-${date}.json`;

@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { AppMenu } from './AppMenu';
 import { ProgressSection } from './ProgressSection';
 import { BackupReminder } from './BackupReminder';
-import type { BackupControls } from '../backupReminder';
+import type { BackupControls, BackupResult } from '../backupReminder';
 import { makeCrawl, makeVisit, samplePubs, samplePubsById } from '../test/fixtures';
 import type { Crawl } from '../crawl';
 import { hasStoredPhoto, restorePhoto } from '../photos';
@@ -15,7 +15,9 @@ const visits = [makeVisit(1, '2026-11-01'), makeVisit(2, '2026-11-02')];
 
 const controls = (overrides: Partial<BackupControls> = {}): BackupControls => ({
   lastBackup: null,
-  backUp: vi.fn().mockResolvedValue(true),
+  backUp: vi.fn().mockResolvedValue({ saved: true, photoCount: 0, unreadablePhotos: 0 }),
+  unreadablePhotos: 0,
+  clearUnreadablePhotos: vi.fn(),
   isReminderDue: true,
   snooze: vi.fn(),
   includePhotos: true,
@@ -103,7 +105,9 @@ describe('AppMenu: backing up and restoring', () => {
   });
 
   it('says nothing if the share sheet was closed without saving', async () => {
-    renderPanel({ backup: controls({ backUp: vi.fn().mockResolvedValue(false) }) });
+    renderPanel({
+      backup: controls({ backUp: vi.fn().mockResolvedValue({ saved: false, photoCount: 0, unreadablePhotos: 0 }) }),
+    });
     await choose('Back up visits');
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
@@ -197,10 +201,22 @@ describe('AppMenu: backing up and restoring', () => {
     expect(screen.getByRole('status')).toHaveTextContent("Restored 1 visit. 1 photo couldn't be saved on this device.");
   });
 
-  it('says the photos were backed up too', async () => {
-    renderPanel({ visits: [makeVisit(1, '2026-11-01', { hasPhoto: true })] });
+  it('says how many photos were backed up too', async () => {
+    renderPanel({
+      visits: [makeVisit(1, '2026-11-01', { hasPhoto: true })],
+      backup: controls({ backUp: vi.fn().mockResolvedValue({ saved: true, photoCount: 1, unreadablePhotos: 0 }) }),
+    });
     await choose('Back up visits');
-    expect(screen.getByRole('status')).toHaveTextContent('Backed up 1 visit with photos.');
+    expect(screen.getByRole('status')).toHaveTextContent('Backed up 1 visit with 1 photo.');
+  });
+
+  it("doesn't claim photos that didn't make it into the backup", async () => {
+    renderPanel({
+      visits: [makeVisit(1, '2026-11-01', { hasPhoto: true })],
+      backup: controls({ backUp: vi.fn().mockResolvedValue({ saved: true, photoCount: 0, unreadablePhotos: 1 }) }),
+    });
+    await choose('Back up visits');
+    expect(screen.getByRole('status')).toHaveTextContent('Backed up 1 visit.');
   });
 
   it("restores nothing if the user cancels", async () => {
@@ -348,12 +364,12 @@ describe('BackupReminder', () => {
   });
 
   it('backs up now, showing progress', async () => {
-    let finish: (saved: boolean) => void = () => {};
-    const backup = controls({ backUp: vi.fn(() => new Promise<boolean>((resolve) => (finish = resolve))) });
+    let finish: (result: BackupResult) => void = () => {};
+    const backup = controls({ backUp: vi.fn(() => new Promise<BackupResult>((resolve) => (finish = resolve))) });
     render(<BackupReminder backup={backup} visitCount={5} today="2026-11-15" />);
     await userEvent.click(screen.getByRole('button', { name: 'Back up now' }));
     expect(screen.getByRole('button', { name: 'Backing up…' })).toBeDisabled();
-    finish(true);
+    finish({ saved: true, photoCount: 0, unreadablePhotos: 0 });
     expect(await screen.findByRole('button', { name: 'Back up now' })).toBeEnabled();
   });
 
@@ -362,6 +378,18 @@ describe('BackupReminder', () => {
     render(<BackupReminder backup={backup} visitCount={5} today="2026-11-15" />);
     await userEvent.click(screen.getByRole('button', { name: 'Back up now' }));
     expect(await screen.findByText("Couldn't save the backup: No space")).toBeInTheDocument();
+  });
+
+  it("after a backup, says which photos couldn't be put in it, until OK", async () => {
+    const clearUnreadablePhotos = vi.fn();
+    const backup = controls({ isReminderDue: false, unreadablePhotos: 2, clearUnreadablePhotos });
+    render(<BackupReminder backup={backup} visitCount={5} today="2026-11-15" />);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      "Backed up, but 2 photos couldn't be read, so aren't in the backup.",
+    );
+    expect(screen.queryByRole('button', { name: 'Back up now' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'OK' }));
+    expect(clearUnreadablePhotos).toHaveBeenCalledOnce();
   });
 
   it('puts the reminder off with Later', async () => {

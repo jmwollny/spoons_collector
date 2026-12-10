@@ -86,9 +86,22 @@ const write = (key: string, value: string): void => {
   }
 };
 
+/** How a backup went */
+export type BackupResult = {
+  // False if the user closed the share sheet without saving
+  saved: boolean;
+  // Photos in the backup
+  photoCount: number;
+  // Photos of visits that couldn't be read, so aren't in the backup
+  unreadablePhotos: number;
+};
+
 export type UseBackupResult = {
   lastBackup: string | null;
-  backUp: () => Promise<boolean>;
+  backUp: () => Promise<BackupResult>;
+  // Photos left out of the last backup saved, until clearUnreadablePhotos
+  unreadablePhotos: number;
+  clearUnreadablePhotos: () => void;
   isReminderDue: boolean;
   snooze: () => void;
   includePhotos: boolean;
@@ -111,23 +124,26 @@ export const useBackup = (
   }));
   const [snoozedUntil, setSnoozedUntil] = useState(() => read(snoozeKey));
   const [includePhotos, setIncludePhotos] = useState(() => read(includePhotosKey) !== 'off');
+  const [unreadablePhotos, setUnreadablePhotos] = useState(0);
 
   const toggleIncludePhotos = (): void => {
     write(includePhotosKey, includePhotos ? 'off' : 'on');
     setIncludePhotos(!includePhotos);
   };
 
-  /** @returns false if the user closed the share sheet without saving */
-  const backUp = async (): Promise<boolean> => {
-    const photos = includePhotos ? await collectPhotos(visits) : {};
+  const backUp = async (): Promise<BackupResult> => {
+    const { photos, unreadable } = includePhotos ? await collectPhotos(visits) : { photos: {}, unreadable: 0 };
     const saved = await exportBackup(visits, crawl, today, crawlHistory, photos);
     if (saved) {
+      // Recorded even with photos left out: those may never be readable
+      // again, and the reminder would then never stop. The user is told.
       const signature = visitsSignature(visits);
       write(lastBackupKey, today);
       write(lastBackupSignatureKey, signature);
       setRecord({ date: today, signature });
+      setUnreadablePhotos(unreadable);
     }
-    return saved;
+    return { saved, photoCount: Object.keys(photos).length, unreadablePhotos: unreadable };
   };
 
   const snooze = (): void => {
@@ -138,6 +154,8 @@ export const useBackup = (
 
   return {
     lastBackup: record.date,
+    unreadablePhotos,
+    clearUnreadablePhotos: (): void => setUnreadablePhotos(0),
     backUp,
     isReminderDue: isBackupReminderDue(visits, record, today, snoozedUntil),
     snooze,

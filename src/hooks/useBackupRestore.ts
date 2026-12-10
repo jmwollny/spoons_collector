@@ -81,14 +81,16 @@ export const useBackupRestore = ({
   const backUp = async (): Promise<void> => {
     setStatus(null);
     try {
-      if (!(await backup.backUp())) {
+      const result = await backup.backUp();
+      if (!result.saved) {
         // The share sheet was closed without saving
         return;
       }
-      const withPhotos = backup.includePhotos && visits.some((visit) => visit.hasPhoto);
+      // Photos that couldn't be read are reported by the backup reminder
+      const withPhotos = result.photoCount > 0 ? ` with ${plural(result.photoCount, 'photo')}` : '';
       setStatus({
         kind: 'success',
-        text: `Backed up ${plural(visits.length, 'visit')}${withPhotos ? ' with photos' : ''}${crawl ? ' and your crawl' : ''}.`,
+        text: `Backed up ${plural(visits.length, 'visit')}${withPhotos}${crawl ? ' and your crawl' : ''}.`,
       });
     } catch (error) {
       setStatus({

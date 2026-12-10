@@ -201,7 +201,7 @@ function App({ data }: { data: PubData }): React.JSX.Element {
         <UpdateNotice update={appUpdate.update} onDismiss={appUpdate.dismiss} />
       )}
 
-      {backup.isReminderDue && !isCrawlMode && (
+      {(backup.isReminderDue || backup.unreadablePhotos > 0) && !isCrawlMode && (
         <BackupReminder backup={backup} visitCount={visits.length} today={today} />
       )}
 

@@ -101,7 +101,7 @@ describe('useBackup', () => {
     vi.mocked(Share.share).mockRejectedValue(new Error('cancelled'));
     const { result } = renderHook(() => useBackup(threeVisits, null, '2026-11-15'));
     await act(async () => {
-      expect(await result.current.backUp()).toBe(false);
+      expect((await result.current.backUp()).saved).toBe(false);
     });
     expect(result.current.lastBackup).toBeNull();
   });
@@ -127,6 +127,25 @@ describe('useBackup', () => {
     });
     expect(backedUp().photos).toEqual({});
     window.localStorage.removeItem('spoons-collector-backup-photos');
+  });
+
+  it("counts photos it couldn't read, which aren't in the backup, until told it's seen", async () => {
+    vi.mocked(Filesystem.readFile).mockImplementation(async ({ path }) => {
+      if (path.includes('broken')) throw new Error('File does not exist');
+      return { data: 'anBlZw==' };
+    });
+    const withPhotos = [
+      makeVisit(1, '2026-11-01', { hasPhoto: true }),
+      makeVisit(2, '2026-11-02', { id: 'broken', hasPhoto: true }),
+    ];
+    const { result } = renderHook(() => useBackup(withPhotos, null, '2026-11-15'));
+    await act(async () => {
+      expect(await result.current.backUp()).toEqual({ saved: true, photoCount: 1, unreadablePhotos: 1 });
+    });
+    expect(Object.keys(backedUp().photos)).toEqual([withPhotos[0].id]);
+    expect(result.current.unreadablePhotos).toBe(1);
+    act(() => result.current.clearUnreadablePhotos());
+    expect(result.current.unreadablePhotos).toBe(0);
   });
 
   it('Later puts the reminder off for a week', () => {
