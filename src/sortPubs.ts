@@ -1,4 +1,5 @@
 import type { PubLocation, VisitEntry } from './types';
+import { rarityRank } from './rarity';
 
 export type SortOrder =
   | 'distance'
@@ -28,14 +29,6 @@ export const SORT_OPTIONS: Array<{ value: SortOrder; label: string; needsPositio
 export const isSortOrder = (value: string): value is SortOrder =>
   SORT_OPTIONS.some((option) => option.value === value);
 
-const RARITY_WEIGHTS: Record<string, number> = {
-  Common: 1,
-  Uncommon: 2,
-  Rare: 3,
-  Epic: 4,
-  Legendary: 5,
-};
-
 const byName = (a: PubLocation, b: PubLocation): number => a.name.localeCompare(b.name);
 
 /**
@@ -53,7 +46,7 @@ export const sortPubs = (
   distances: Map<number, number> | null,
 ): PubLocation[] => {
   const latest = (pub: PubLocation): VisitEntry | undefined => indexedVisits[pub.id]?.[0];
-  const weight = (pub: PubLocation): number => RARITY_WEIGHTS[pub.rarity] || 0;
+  const weight = (pub: PubLocation): number => rarityRank(pub.rarity);
 
   // Visited pubs first (by `compare`), then the rest by name
   const visitedFirst =

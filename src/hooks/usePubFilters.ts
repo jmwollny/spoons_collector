@@ -4,6 +4,10 @@ import type { SortOrder } from '../sortPubs';
 
 export type VisitFilter = 'all' | 'visited' | 'unvisited';
 
+/** Whether a value (e.g. from the filter menu) is one of the visit filters */
+export const isVisitFilter = (value: unknown): value is VisitFilter =>
+  value === 'all' || value === 'visited' || value === 'unvisited';
+
 // The visit filter the user last chose, so the app opens on it
 const VISIT_FILTER_KEY = 'spoons-collector-visit-filter';
 // Until they've chosen one, the list opens on the pubs they've visited
@@ -12,7 +16,7 @@ export const DEFAULT_VISIT_FILTER: VisitFilter = 'visited';
 const readVisitFilter = (): VisitFilter => {
   try {
     const saved = window.localStorage.getItem(VISIT_FILTER_KEY);
-    return saved === 'all' || saved === 'visited' || saved === 'unvisited' ? saved : DEFAULT_VISIT_FILTER;
+    return isVisitFilter(saved) ? saved : DEFAULT_VISIT_FILTER;
   } catch {
     return DEFAULT_VISIT_FILTER;
   }

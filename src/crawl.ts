@@ -1,5 +1,6 @@
 import type { PubLocation, VisitEntry } from './types';
 import { distanceMiles, formatMiles } from './utils';
+import { rarityRank } from './rarity';
 
 /** Which pubs a crawl picks */
 export type CrawlStyle =
@@ -81,14 +82,6 @@ const MPH: Record<TravelMode, number> = { walk: 3, drive: 25 };
 const ROUTE_FACTOR = 1.3;
 // How far the rarity hunt looks for pubs
 const RARITY_RADIUS_MILES: Record<TravelMode, number> = { walk: 3, drive: 30 };
-
-const RARITY_WEIGHTS: Record<string, number> = {
-  Common: 1,
-  Uncommon: 2,
-  Rare: 3,
-  Epic: 4,
-  Legendary: 5,
-};
 
 // Typical Wetherspoon food times. Our data has no opening hours, so these
 // are general, not each pub's own.
@@ -201,7 +194,7 @@ const choosePubs = (
     .filter(({ miles: distance }) => distance <= RARITY_RADIUS_MILES[mode])
     .sort(
       (a, b) =>
-        (RARITY_WEIGHTS[b.pub.rarity] ?? 0) - (RARITY_WEIGHTS[a.pub.rarity] ?? 0) ||
+        rarityRank(b.pub.rarity) - rarityRank(a.pub.rarity) ||
         a.miles - b.miles,
     )
     .slice(0, count)

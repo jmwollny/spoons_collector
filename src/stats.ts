@@ -1,10 +1,10 @@
 import type { PubLocation, VisitEntry } from './types';
 import { distanceMiles } from './utils';
+import { rarityRank } from './rarity';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAY_MS = 86_400_000;
 
-const RARITY_RANK: Record<string, number> = { Common: 1, Uncommon: 2, Rare: 3, Epic: 4, Legendary: 5 };
 
 /** Each pub's first ever visit date, YYYY-MM-DD */
 const firstVisits = (visits: VisitEntry[]): Map<number, string> => {
@@ -129,7 +129,7 @@ export const mostRemotePub = (pubIds: Iterable<number>, pubsById: Map<number, Pu
     if (!pub) continue;
     if (
       !best ||
-      (RARITY_RANK[pub.rarity] ?? 0) > (RARITY_RANK[best.rarity] ?? 0) ||
+      rarityRank(pub.rarity) > rarityRank(best.rarity) ||
       (pub.rarity === best.rarity && pub.secondNeighborMiles > best.secondNeighborMiles)
     ) {
       best = pub;
@@ -244,4 +244,4 @@ export const yearInSpoons = (year: number, visits: VisitEntry[], pubsById: Map<n
   };
 };
 
-export type YearSummary = ReturnType<typeof yearInSpoons>;
+export type YearSummary = YearInSpoonsResult;

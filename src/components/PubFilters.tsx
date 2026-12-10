@@ -1,4 +1,4 @@
-import type { VisitFilter } from '../hooks/usePubFilters';
+import { isVisitFilter, type VisitFilter } from '../hooks/usePubFilters';
 import { plural } from '../utils';
 import { Emoji } from './Emoji';
 
@@ -9,6 +9,7 @@ type PubFiltersProps = {
   onSearchChange: (value: string) => void;
   // Every region in the dataset, so the menu doesn't shrink with the list
   regions: string[];
+  // 'all' for no region filter
   selectedRegion: string;
   onRegionChange: (value: string) => void;
   visitFilter: VisitFilter;
@@ -73,7 +74,9 @@ export const PubFilters = ({
         className="collection-filter collection-filter--visits"
         aria-label="Visited or not"
         value={visitFilter}
-        onChange={(event) => onVisitFilterChange(event.target.value as VisitFilter)}
+        onChange={(event) => {
+          if (isVisitFilter(event.target.value)) onVisitFilterChange(event.target.value);
+        }}
       >
         <option value="all">All visits</option>
         <option value="visited">Visited</option>
