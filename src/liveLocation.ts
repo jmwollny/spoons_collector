@@ -44,6 +44,19 @@ export const useLiveLocation = (enabled: boolean): UseLiveLocationResult => {
   const [error, setError] = useState<string | null>(null);
   const [isForeground, setIsForeground] = useState(true);
 
+  // Turned off, forget where the user was and any error, so turning it back
+  // on elsewhere doesn't show the old spot (or count it towards arriving).
+  // Done while rendering, as React suggests for resetting state when a prop
+  // changes; a pause in the background keeps them.
+  const [wasEnabled, setWasEnabled] = useState(enabled);
+  if (enabled !== wasEnabled) {
+    setWasEnabled(enabled);
+    if (!enabled) {
+      setPosition(null);
+      setError(null);
+    }
+  }
+
   // In the Android app, follow the app going to the background and back;
   // in a browser, the tab being hidden and shown
   useEffect(() => {

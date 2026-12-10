@@ -51,6 +51,32 @@ describe('useLiveLocation', () => {
     expect(result.current.position).toBeNull();
   });
 
+  it('forgets the old position and error when turned off, so turning it on starts afresh', async () => {
+    const { result, rerender } = renderHook(({ on }) => useLiveLocation(on), { initialProps: { on: true } });
+    await waitFor(() => expect(Geolocation.watchPosition).toHaveBeenCalled());
+    act(() => report(reading(53.8, -1.5)));
+    act(() => report(null, { code: 3 }));
+    rerender({ on: false });
+    rerender({ on: true });
+    // Not the pub left behind, nor the old error, until a new reading comes
+    expect(result.current).toEqual({ position: null, error: null });
+  });
+
+  it('keeps the position through a pause in the background', async () => {
+    const { result } = renderHook(() => useLiveLocation(true));
+    await waitFor(() => expect(Geolocation.watchPosition).toHaveBeenCalledOnce());
+    act(() => report(reading(53.8, -1.5)));
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(result.current.position).toEqual({ lat: 53.8, lon: -1.5, accuracy: 10 });
+  });
+
   it('reports errors as messages, clearing them on the next reading', async () => {
     const { result } = renderHook(() => useLiveLocation(true));
     await waitFor(() => expect(Geolocation.watchPosition).toHaveBeenCalled());
