@@ -33,6 +33,15 @@ describe('usePhotoUrl', () => {
     await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:late'));
   });
 
+  it("doesn't hold on to the last visit's photo, already released, while the next loads", async () => {
+    const { result, rerender } = renderHook(({ id }) => usePhotoUrl(id, true), { initialProps: { id: 'v1' } });
+    await waitFor(() => expect(result.current).toBe('blob:v1'));
+    vi.mocked(loadPhotoUrl).mockReturnValue(new Promise(() => {}));
+    rerender({ id: 'v2' });
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:v1');
+    expect(result.current).toBeNull();
+  });
+
   it('forgets the photo when the visit loses it', async () => {
     const { result, rerender } = renderHook(({ has }) => usePhotoUrl('v1', has), { initialProps: { has: true } });
     await waitFor(() => expect(result.current).toBe('blob:v1'));

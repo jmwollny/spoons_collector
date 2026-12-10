@@ -13,6 +13,9 @@ export const usePhotoUrl = (visitId: string | null, hasPhoto: boolean | undefine
       setUrl(null);
       return;
     }
+    // The last visit's photo was released when it changed; don't show it
+    // while this one loads
+    setUrl(null);
     let cancelled = false;
     let loaded: string | null = null;
     void loadPhotoUrl(visitId).then((photoUrl) => {
