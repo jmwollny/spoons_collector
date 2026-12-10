@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { PubLocation, VisitDetails, VisitEntry } from '../types';
 import { deletePhoto } from '../photos';
 import { formatDate } from '../utils';
+import { mergeVisits } from '../backup';
 import { loadVisits, loadVisitsCopy, reconcileVisits, saveVisitsCopy, storageKey } from '../visits';
 
 /** A pub's visits at a glance */
@@ -23,6 +24,7 @@ export type UseVisitsResult = {
   addVisit: (visit: VisitEntry) => void;
   updateVisit: (visitId: string, details: VisitDetails) => void;
   deleteVisit: (visitId: string) => void;
+  restoreVisits: (restored: VisitEntry[]) => void;
 };
 
 /**
@@ -101,6 +103,14 @@ export const useVisits = (locations: PubLocation[]): UseVisitsResult => {
     void deletePhoto(visitId);
   };
 
+  /**
+   * Adds restored visits that aren't here yet. Merges into the visits as
+   * they are now, so nothing added or deleted since the backup was read is
+   * undone.
+   */
+  const restoreVisits = (restored: VisitEntry[]): void =>
+    setVisits((current) => mergeVisits(current, restored).visits);
+
   return {
     visits,
     setVisits,
@@ -111,6 +121,7 @@ export const useVisits = (locations: PubLocation[]): UseVisitsResult => {
     addVisit,
     updateVisit,
     deleteVisit,
+    restoreVisits,
   };
 };
 

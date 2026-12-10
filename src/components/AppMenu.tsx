@@ -11,7 +11,8 @@ import './AppMenu.css';
 
 type AppMenuProps = {
   visits: VisitEntry[];
-  onVisitsChange: (visits: VisitEntry[]) => void;
+  // Adds a backup's new visits to those here
+  onVisitsRestore: (restored: VisitEntry[]) => void;
   // The crawl under way, if any
   crawl: Crawl | null;
   // Checks a crawl from a backup file; null if it isn't usable

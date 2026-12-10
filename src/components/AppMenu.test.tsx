@@ -29,7 +29,7 @@ const backupFile = (contents: object) =>
 const renderPanel = (overrides: Partial<React.ComponentProps<typeof AppMenu>> = {}) => {
   const props = {
     visits,
-    onVisitsChange: vi.fn(),
+    onVisitsRestore: vi.fn(),
     crawl: null as Crawl | null,
     prepareCrawl: vi.fn((value: unknown) => (value ? (value as Crawl) : null)),
     onCrawlRestore: vi.fn(),
@@ -56,7 +56,7 @@ describe('AppMenu: backing up and restoring', () => {
   it('opens from ☰ and says when this device last backed up', async () => {
     const menuProps = {
       visits,
-      onVisitsChange: vi.fn(),
+      onVisitsRestore: vi.fn(),
       crawl: null,
       prepareCrawl: vi.fn(),
       onCrawlRestore: vi.fn(),
@@ -140,10 +140,8 @@ describe('AppMenu: backing up and restoring', () => {
       'The backup has 3 visits. 1 visit will be added to the 2 visits already here.',
     );
     await userEvent.click(within(dialog).getByRole('button', { name: 'Restore' }));
-    expect(props.onVisitsChange).toHaveBeenCalledWith(
-      expect.arrayContaining([expect.objectContaining({ locationId: 3 })]),
-    );
-    expect(vi.mocked(props.onVisitsChange).mock.calls[0][0]).toHaveLength(3);
+    // Only the new visit: it's merged into the visits as they are by then
+    expect(props.onVisitsRestore).toHaveBeenCalledWith([expect.objectContaining({ locationId: 3 })]);
     expect(screen.getByRole('status')).toHaveTextContent('Restored 1 visit.');
   });
 
@@ -154,7 +152,7 @@ describe('AppMenu: backing up and restoring', () => {
     vi.mocked(hasStoredPhoto).mockImplementation(async (id) => id === withPhoto.id);
     vi.mocked(restorePhoto).mockReset().mockResolvedValue(undefined);
     const props = renderPanel({ visits: [withPhoto, visits[1]] });
-    vi.mocked(props.onVisitsChange).mockImplementation(() =>
+    vi.mocked(props.onVisitsRestore).mockImplementation(() =>
       expect(restorePhoto).toHaveBeenCalledWith(added.id, 'bmV3'),
     );
     await restoreFrom(
@@ -169,7 +167,7 @@ describe('AppMenu: backing up and restoring', () => {
     expect(dialog).toHaveTextContent('1 photo will be restored too.');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Restore' }));
     expect(restorePhoto).toHaveBeenCalledOnce();
-    expect(props.onVisitsChange).toHaveBeenCalledOnce();
+    expect(props.onVisitsRestore).toHaveBeenCalledOnce();
     expect(screen.getByRole('status')).toHaveTextContent('Restored 1 visit and 1 photo.');
   });
 
@@ -195,7 +193,7 @@ describe('AppMenu: backing up and restoring', () => {
       backupFile({ app: 'spoons_collector', version: 4, visits: [added], photos: { [added.id]: 'bmV3' } }),
     );
     await userEvent.click(await screen.findByRole('button', { name: 'Restore' }));
-    expect(props.onVisitsChange).toHaveBeenCalled();
+    expect(props.onVisitsRestore).toHaveBeenCalled();
     expect(screen.getByRole('status')).toHaveTextContent("Restored 1 visit. 1 photo couldn't be saved on this device.");
   });
 
@@ -210,7 +208,7 @@ describe('AppMenu: backing up and restoring', () => {
     await restoreFrom(backupFile({ app: 'spoons_collector', version: 2, visits: [makeVisit(3, '2026-11-03')] }));
     await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
-    expect(props.onVisitsChange).not.toHaveBeenCalled();
+    expect(props.onVisitsRestore).not.toHaveBeenCalled();
   });
 
   it('says when there is nothing new to restore', async () => {

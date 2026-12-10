@@ -185,7 +185,7 @@ function App({ data }: { data: PubData }): React.JSX.Element {
       >
         <AppMenu
           visits={visits}
-          onVisitsChange={visitsApi.setVisits}
+          onVisitsRestore={visitsApi.restoreVisits}
           crawl={crawl.crawl}
           prepareCrawl={(value) => sanitiseCrawl(value, locations)}
           onCrawlRestore={crawl.restore}

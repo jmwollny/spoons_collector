@@ -59,5 +59,8 @@ export type ReconcileVisitsResult = {
  * copy brings the visits back. A visit in both is kept as local storage
  * has it.
  */
-export const reconcileVisits = (local: VisitEntry[], copy: VisitEntry[] | null): ReconcileVisitsResult =>
-  copy ? mergeVisits(local, copy) : { visits: local, addedCount: 0 };
+export const reconcileVisits = (local: VisitEntry[], copy: VisitEntry[] | null): ReconcileVisitsResult => {
+  if (!copy) return { visits: local, addedCount: 0 };
+  const { visits, addedCount } = mergeVisits(local, copy);
+  return { visits, addedCount };
+};

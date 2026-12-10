@@ -101,6 +101,8 @@ export const parseBackup = (text: string): Backup => {
 
 export type MergeVisitsResult = {
   visits: VisitEntry[];
+  // The restored visits that weren't here already
+  added: VisitEntry[];
   addedCount: number;
 };
 
@@ -113,7 +115,7 @@ export const mergeVisits = (current: VisitEntry[], restored: VisitEntry[]): Merg
   const knownIds = new Set(current.map((visit) => visit.id));
   const added = restored.filter((visit) => !knownIds.has(visit.id));
   const visits = [...current, ...added].sort((a, b) => b.date.localeCompare(a.date));
-  return { visits, addedCount: added.length };
+  return { visits, added, addedCount: added.length };
 };
 
 /** The photos of the visits that have one on this device, for a backup */

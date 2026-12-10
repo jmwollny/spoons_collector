@@ -11,8 +11,8 @@ export type BackupStatus = { kind: 'success' | 'error'; text: string } | null;
 
 /** A restore read from a file, waiting for the user to confirm it */
 export type PendingRestore = {
-  // The visits after restoring: those here plus the backup's new ones
-  visits: VisitEntry[];
+  // The backup's visits that aren't here yet
+  newVisits: VisitEntry[];
   addedCount: number;
   // How many visits the file holds
   fileCount: number;
@@ -42,7 +42,8 @@ const photosToRestore = async (photos: BackupPhotos, visits: VisitEntry[]): Prom
 
 type BackupRestoreOptions = {
   visits: VisitEntry[];
-  onVisitsChange: (visits: VisitEntry[]) => void;
+  // Adds the backup's new visits to the visits as they are then
+  onVisitsRestore: (restored: VisitEntry[]) => void;
   crawl: Crawl | null;
   // Checks a crawl from a backup file; null if it isn't usable
   prepareCrawl: (value: unknown) => Crawl | null;
@@ -66,7 +67,7 @@ export type UseBackupRestoreResult = {
 /** Backing up to a file and restoring from one, with messages for the user */
 export const useBackupRestore = ({
   visits,
-  onVisitsChange,
+  onVisitsRestore,
   crawl,
   prepareCrawl,
   onCrawlRestore,
@@ -102,7 +103,7 @@ export const useBackupRestore = ({
     setStatus(null);
     try {
       const restored = parseBackup(await file.text());
-      const { visits: merged, addedCount } = mergeVisits(visits, restored.visits);
+      const { visits: merged, added, addedCount } = mergeVisits(visits, restored.visits);
       const backupCrawl = prepareCrawl(restored.crawl);
       const crawlToRestore = crawl ? null : backupCrawl;
       const knownCrawls = new Set(crawlHistory.map((done) => done.id));
@@ -117,7 +118,7 @@ export const useBackupRestore = ({
         return;
       }
       setPendingRestore({
-        visits: merged,
+        newVisits: added,
         addedCount,
         fileCount: restored.visits.length,
         crawl: crawlToRestore,
@@ -144,7 +145,7 @@ export const useBackupRestore = ({
         photosFailed++;
       }
     }
-    onVisitsChange(pendingRestore.visits);
+    onVisitsRestore(pendingRestore.newVisits);
     if (pendingRestore.crawl) {
       onCrawlRestore(pendingRestore.crawl);
     }

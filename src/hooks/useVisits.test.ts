@@ -48,6 +48,21 @@ describe('useVisits', () => {
     expect(result.current.statsFor(3)).toEqual({ count: 0, rating: -1, date: null });
   });
 
+  it("restores a backup's visits without undoing visits added since", async () => {
+    window.localStorage.setItem(storageKey, JSON.stringify([makeVisit(1, '2026-10-01', { id: 'here' })]));
+    const { result } = renderHook(() => useVisits(samplePubs));
+    await waitFor(() => expect(result.current.visits).toHaveLength(1));
+    // Added while the restore was writing photos
+    act(() => result.current.addVisit(makeVisit(2, '2026-11-15', { id: 'new' })));
+    act(() =>
+      result.current.restoreVisits([
+        makeVisit(1, '2026-10-01', { id: 'here' }),
+        makeVisit(3, '2026-09-01', { id: 'from-backup' }),
+      ]),
+    );
+    expect(result.current.visits.map((visit) => visit.id)).toEqual(['new', 'here', 'from-backup']);
+  });
+
   it('adds, edits and deletes visits, saving them', async () => {
     const { result } = renderHook(() => useVisits(samplePubs));
     act(() => result.current.addVisit(makeVisit(3, '2026-11-15', { id: 'v1', rating: 1 })));
