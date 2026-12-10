@@ -38,9 +38,14 @@ const withStore = async <T,>(
   const db = await openDb();
   try {
     return await new Promise<T>((resolve, reject) => {
-      const request = use(db.transaction(STORE, mode).objectStore(STORE));
-      request.onsuccess = (): void => resolve(request.result);
-      request.onerror = (): void => reject(request.error);
+      const transaction = db.transaction(STORE, mode);
+      const request = use(transaction.objectStore(STORE));
+      // Settled by the transaction, not the request: a write's request
+      // succeeds before it's committed, and a commit that fails (storage
+      // full, say) only shows as the transaction aborting
+      transaction.oncomplete = (): void => resolve(request.result);
+      transaction.onabort = (): void => reject(transaction.error ?? request.error ?? new Error('Not saved'));
+      transaction.onerror = (): void => reject(transaction.error ?? request.error);
     });
   } finally {
     db.close();

@@ -40,6 +40,24 @@ describe('photos in a browser', () => {
     expect(await loadPhotoUrl('v1')).toBeNull();
   });
 
+  it("fails when the save isn't committed, e.g. storage is full", async () => {
+    // A put can succeed and its transaction still abort, which is how a
+    // full storage quota shows up
+    const put = IDBObjectStore.prototype.put;
+    const spy = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+      this: IDBObjectStore,
+      ...args: Parameters<IDBObjectStore['put']>
+    ) {
+      const request = put.apply(this, args);
+      request.addEventListener('success', () => this.transaction.abort());
+      return request;
+    });
+    await expect(savePhoto('v-full', photo)).rejects.toBeDefined();
+    await expect(restorePhoto('v-full', btoa('jpeg bytes'))).rejects.toBeDefined();
+    spy.mockRestore();
+    expect(await hasStoredPhoto('v-full')).toBe(false);
+  });
+
   it('restores a photo from a backup, and knows which photos are here', async () => {
     expect(await hasStoredPhoto('v2')).toBe(false);
     await restorePhoto('v2', btoa('jpeg bytes'));
