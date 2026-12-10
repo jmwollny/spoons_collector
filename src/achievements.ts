@@ -62,7 +62,8 @@ export const getAchievements = (
 };
 
 export const isUnlocked = (achievement: Achievement): boolean =>
-  achievement.progress >= achievement.target;
+  // A target of 0 (no pubs loaded) is nothing achieved
+  achievement.target > 0 && achievement.progress >= achievement.target;
 
 /** Titles of the achievements the user has unlocked */
 export const unlockedTitles = (

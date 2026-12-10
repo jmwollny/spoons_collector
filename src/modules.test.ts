@@ -72,6 +72,8 @@ describe('unlockedTitles', () => {
   it('lists the achievements unlocked', () => {
     expect(unlockedTitles(samplePubs, new Set(), {})).toEqual([]);
     expect(unlockedTitles(samplePubs, new Set([4]), {})).toEqual(['First Pint', 'Off the Beaten Track']);
+    // With no pubs at all, "every region" and "every Spoons" aren't done
+    expect(unlockedTitles([], new Set(), {})).toEqual([]);
   });
 });
 
