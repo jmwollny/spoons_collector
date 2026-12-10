@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { PubLocation } from '../types';
+import type { SortOrder } from '../sortPubs';
 
 export type VisitFilter = 'all' | 'visited' | 'unvisited';
 
@@ -25,8 +26,8 @@ export type UsePubFiltersResult = {
   visitFilter: VisitFilter;
   setVisitFilter: React.Dispatch<React.SetStateAction<VisitFilter>>;
   chooseVisitFilter: (filter: VisitFilter) => void;
-  sortBy: string;
-  setSortBy: React.Dispatch<React.SetStateAction<string>>;
+  sortBy: SortOrder;
+  setSortBy: React.Dispatch<React.SetStateAction<SortOrder>>;
   filteredLocations: PubLocation[];
   clearFilters: () => void;
 };
@@ -36,7 +37,7 @@ export const usePubFilters = (locations: PubLocation[], visitedLocationIds: Set<
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRegion, setSelectedRegion] = useState('all');
   const [visitFilter, setVisitFilter] = useState<VisitFilter>(readVisitFilter);
-  const [sortBy, setSortBy] = useState('name-asc');
+  const [sortBy, setSortBy] = useState<SortOrder>('name-asc');
 
   // The pubs that pass the search and filters, for the map and the list
   const filteredLocations = useMemo(() => {

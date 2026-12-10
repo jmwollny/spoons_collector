@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SORT_OPTIONS, sortPubs } from './sortPubs';
+import { SORT_OPTIONS, isSortOrder, sortPubs, type SortOrder } from './sortPubs';
 import { makePub, makeVisit } from './test/fixtures';
 
 // Names chosen so A-Z order differs from each other order
@@ -17,7 +17,7 @@ const visits = {
 };
 
 const order = (sortBy: string, distances: Map<number, number> | null = null) =>
-  sortPubs(pubs, sortBy, visits, distances).map((pub) => pub.name);
+  sortPubs(pubs, sortBy as SortOrder, visits, distances).map((pub) => pub.name);
 
 describe('sortPubs', () => {
   it('sorts by name either way', () => {
@@ -54,6 +54,19 @@ describe('sortPubs', () => {
     ]);
     expect(order('distance', distances)).toEqual(['Bravo', 'Delta', 'Charlie', 'Alpha']);
     expect(order('distance')).toEqual(['Charlie', 'Alpha', 'Delta', 'Bravo']);
+  });
+
+  it('puts pubs with no known distance last, and equal distances by name', () => {
+    const distances = new Map([
+      [1, 2],
+      [3, 2],
+    ]);
+    expect(order('distance', distances)).toEqual(['Alpha', 'Charlie', 'Bravo', 'Delta']);
+  });
+
+  it('knows a sort order from anything else', () => {
+    expect(isSortOrder('rating-desc')).toBe(true);
+    expect(isSortOrder('mystery')).toBe(false);
   });
 
   it('treats an unknown rarity as least rare', () => {

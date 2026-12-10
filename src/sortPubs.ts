@@ -24,6 +24,10 @@ export const SORT_OPTIONS: Array<{ value: SortOrder; label: string; needsPositio
   { value: 'date-asc', label: 'Visit Date (Oldest first)' },
 ];
 
+/** Whether a value (e.g. from the sort menu) is one of the sort orders */
+export const isSortOrder = (value: string): value is SortOrder =>
+  SORT_OPTIONS.some((option) => option.value === value);
+
 const RARITY_WEIGHTS: Record<string, number> = {
   Common: 1,
   Uncommon: 2,
@@ -44,11 +48,11 @@ const byName = (a: PubLocation, b: PubLocation): number => a.name.localeCompare(
  */
 export const sortPubs = (
   pubs: PubLocation[],
-  sortBy: string,
+  sortBy: SortOrder,
   indexedVisits: Record<number, VisitEntry[]>,
   distances: Map<number, number> | null,
 ): PubLocation[] => {
-  const latest = (pub: PubLocation): VisitEntry => indexedVisits[pub.id]?.[0];
+  const latest = (pub: PubLocation): VisitEntry | undefined => indexedVisits[pub.id]?.[0];
   const weight = (pub: PubLocation): number => RARITY_WEIGHTS[pub.rarity] || 0;
 
   // Visited pubs first (by `compare`), then the rest by name
@@ -62,7 +66,7 @@ export const sortPubs = (
       return compare(visitA, visitB) || byName(a, b);
     };
 
-  const comparators: Record<string, (a: PubLocation, b: PubLocation) => number> = {
+  const comparators: Record<Exclude<SortOrder, 'distance'>, (a: PubLocation, b: PubLocation) => number> = {
     'name-asc': byName,
     'name-desc': (a, b) => b.name.localeCompare(a.name),
     'rarity-desc': (a, b) => weight(b) - weight(a) || byName(a, b),
@@ -75,9 +79,13 @@ export const sortPubs = (
     'date-asc': visitedFirst((a, b) => a.date.localeCompare(b.date)),
   };
 
-  if (sortBy === 'distance' && distances) {
-    return [...pubs].sort((a, b) => (distances.get(a.id) ?? 0) - (distances.get(b.id) ?? 0));
+  if (sortBy === 'distance') {
+    if (!distances) return [...pubs];
+    // Pubs with no known distance go last
+    const milesTo = (pub: PubLocation): number => distances.get(pub.id) ?? Infinity;
+    return [...pubs].sort((a, b) => milesTo(a) - milesTo(b) || byName(a, b));
   }
-  const compare = comparators[sortBy];
+  // Checked as well as typed, for a sort order saved by an older version
+  const compare = comparators[sortBy] as ((a: PubLocation, b: PubLocation) => number) | undefined;
   return compare ? [...pubs].sort(compare) : [...pubs];
 };

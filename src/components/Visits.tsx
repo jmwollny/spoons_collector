@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { PubLocation, VisitEntry } from '../types';
 import type { Position } from '../location';
 import { distanceMiles } from '../utils';
-import { SORT_OPTIONS, sortPubs } from '../sortPubs';
+import { SORT_OPTIONS, isSortOrder, sortPubs, type SortOrder } from '../sortPubs';
 import { GalleryCard } from './GalleryCard';
 import { VirtualCardGrid } from './VirtualCardGrid';
 import './Visits.css';
@@ -17,8 +17,8 @@ type VisitsProps = {
   // Selects a pub and opens its card full size
   onOpenCard: (locationId: number) => void;
   selectedLocationId: number;
-  sortBy: string;
-  onSortChange: (value: string) => void;
+  sortBy: SortOrder;
+  onSortChange: (value: SortOrder) => void;
   // Changes with the search and filters (in PubFilters), so a new search
   // starts from the top of the list
   filterKey: string;
@@ -63,7 +63,9 @@ export const Visits = ({
           className="collection-filter collection-filter--sort"
           aria-label="Sort by"
           value={sortBy}
-          onChange={(event) => onSortChange(event.target.value)}
+          onChange={(event) => {
+            if (isSortOrder(event.target.value)) onSortChange(event.target.value);
+          }}
         >
           {SORT_OPTIONS.filter((option) => userPosition !== null || !option.needsPosition).map((option) => (
             <option key={option.value} value={option.value}>

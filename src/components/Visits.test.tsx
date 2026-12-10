@@ -6,6 +6,7 @@ import { PubFilters } from './PubFilters';
 import { GalleryCard } from './GalleryCard';
 import { leeds1, makeVisit, samplePubs } from '../test/fixtures';
 import { setMediaQueryMatches, stubLayout } from '../test/browser';
+import type { SortOrder } from '../sortPubs';
 
 describe('GalleryCard', () => {
   it('shows the pub as a card and opens it when clicked', async () => {
@@ -109,7 +110,7 @@ describe('Visits', () => {
       indexedVisits: {},
       onOpenCard: vi.fn(),
       selectedLocationId: 1,
-      sortBy: 'name-asc',
+      sortBy: 'name-asc' as SortOrder,
       onSortChange: vi.fn(),
       filterKey: '',
       userPosition: null as { lat: number; lon: number } | null,
