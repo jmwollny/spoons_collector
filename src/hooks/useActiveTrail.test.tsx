@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, renderHook } from '@testing-library/react';
+import { fireEvent, render, renderHook } from '@testing-library/react';
 import { useActiveTrail } from './useActiveTrail';
 import type { CrawlSession } from './useCrawlSession';
 import { makeCrawl, samplePubs, samplePubsById } from '../test/fixtures';
+import { Modal } from '../components/Modal';
 
 const session = (overrides: Partial<CrawlSession> = {}) =>
   ({ crawl: null, isCrawlMode: false, doneStopIds: new Set<number>(), ...overrides }) as CrawlSession;
@@ -47,13 +48,16 @@ describe('useActiveTrail', () => {
       fireEvent.keyDown(input, { key: 'ArrowRight' });
       fireEvent.keyDown(document.body, { key: 'ArrowRight', shiftKey: true });
       fireEvent.keyDown(document.body, { key: 'ArrowDown' });
-      const dialog = document.createElement('div');
-      dialog.className = 'visit-form-modal-backdrop';
-      document.body.append(dialog);
+      // A dialog, such as the visit form, keeps the arrows for itself
+      const dialog = render(
+        <Modal title="Add visit" onClose={vi.fn()}>
+          <p>Form here</p>
+        </Modal>,
+      );
       fireEvent.keyDown(document.body, { key: 'ArrowRight' });
       expect(select).not.toHaveBeenCalled();
       input.remove();
-      dialog.remove();
+      dialog.unmount();
     });
 
     it('pan the map when it has focus, but step from a marker', () => {

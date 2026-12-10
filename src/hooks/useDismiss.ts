@@ -21,9 +21,7 @@ const listen = (): void => {
   listening = true;
 
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && closeTop()) {
-      event.stopPropagation();
-    }
+    if (event.key === 'Escape') closeTop();
   });
 
   // Once an app listens for Back, Android no longer handles it itself, so

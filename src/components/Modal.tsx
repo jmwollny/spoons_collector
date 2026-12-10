@@ -43,6 +43,8 @@ export const Modal = ({
       <div
         ref={panel}
         tabIndex={-1}
+        // Marks an open dialog, e.g. so the arrow keys don't step the map
+        data-modal=""
         className={`visit-form-modal ${className}`}
         role={role}
         aria-modal="true"

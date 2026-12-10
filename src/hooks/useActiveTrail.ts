@@ -51,7 +51,9 @@ const useArrowKeySteps = (trail: PubTrail): void => {
       if (target.closest('input, select, textarea, [contenteditable="true"]')) return;
       // On the map itself the arrows pan it; on a pub marker they step
       if (target.closest('.leaflet-container') && !target.closest('.leaflet-marker-icon')) return;
-      if (document.querySelector('.visit-form-modal-backdrop')) return;
+      // A dialog keeps the arrows (the card viewer, which steps with them,
+      // isn't marked as one)
+      if (document.querySelector('[data-modal]')) return;
       // Stops the map panning as well when a marker has focus
       event.stopPropagation();
       event.preventDefault();
