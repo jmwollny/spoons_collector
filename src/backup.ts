@@ -38,13 +38,40 @@ export type Backup = {
   photos: BackupPhotos;
 };
 
+// Base64, padded or not; anything else would be saved as a broken photo
+const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
+
 /** The photos in a backup that belong to its visits; anything else is dropped */
 const sanitisePhotos = (value: unknown, visits: VisitEntry[]): BackupPhotos => {
   if (typeof value !== 'object' || value === null) return {};
   const ids = new Set(visits.map((visit) => visit.id));
   return Object.fromEntries(
-    Object.entries(value).filter(([id, photo]) => ids.has(id) && typeof photo === 'string' && photo.length > 0),
+    Object.entries(value).filter(
+      ([id, photo]) => ids.has(id) && typeof photo === 'string' && BASE64.test(photo),
+    ),
   );
+};
+
+/** A copy of a visit with only the fields a visit has */
+const visitFields = (visit: VisitEntry): VisitEntry => ({
+  id: visit.id,
+  locationId: visit.locationId,
+  date: visit.date,
+  rating: visit.rating,
+  ...(visit.drink !== undefined && { drink: visit.drink }),
+  ...(visit.company !== undefined && { company: visit.company }),
+  ...(visit.notes !== undefined && { notes: visit.notes }),
+  ...(visit.hasPhoto !== undefined && { hasPhoto: visit.hasPhoto }),
+});
+
+/** The visits with only their own fields, each id once (the first kept) */
+const uniqueVisits = (visits: VisitEntry[]): VisitEntry[] => {
+  const seen = new Set<string>();
+  return visits.flatMap((visit) => {
+    if (seen.has(visit.id)) return [];
+    seen.add(visit.id);
+    return [visitFields(visit)];
+  });
 };
 
 export const isVisitEntry = (value: unknown): value is VisitEntry => {
@@ -91,11 +118,12 @@ export const parseBackup = (text: string): Backup => {
   if (!backup.visits.every(isVisitEntry)) {
     throw new Error('That backup is damaged: some of its visits are unreadable.');
   }
+  const restored = uniqueVisits(backup.visits);
   return {
-    visits: backup.visits,
+    visits: restored,
     crawl: backup.crawl ?? null,
     crawlHistory: sanitiseCrawlHistory(backup.crawlHistory),
-    photos: sanitisePhotos(backup.photos, backup.visits),
+    photos: sanitisePhotos(backup.photos, restored),
   };
 };
 

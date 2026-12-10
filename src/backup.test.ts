@@ -32,6 +32,26 @@ describe('parseBackup', () => {
     expect(backup.photos).toEqual({ [visits[0].id]: 'anBlZw==' });
   });
 
+  it('keeps each visit once, and only the fields a visit has', () => {
+    const odd = { ...visits[0], extra: 'surprise' };
+    const twice = { ...visits[0], rating: 0 };
+    const backup = parseBackup(file({ app: 'spoons_collector', version: 4, visits: [odd, visits[1], twice] }));
+    expect(backup.visits).toEqual(visits);
+    expect(backup.visits[0]).not.toHaveProperty('extra');
+  });
+
+  it("drops photos that aren't base64", () => {
+    const backup = parseBackup(
+      file({
+        app: 'spoons_collector',
+        version: 4,
+        visits,
+        photos: { [visits[0].id]: 'not base64!', [visits[1].id]: 'anBlZw' },
+      }),
+    );
+    expect(backup.photos).toEqual({ [visits[1].id]: 'anBlZw' });
+  });
+
   it('copes with photos that are not a list of photos', () => {
     expect(parseBackup(file({ app: 'spoons_collector', version: 4, visits, photos: 'x' })).photos).toEqual({});
   });
