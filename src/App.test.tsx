@@ -384,6 +384,22 @@ describe('App', () => {
       expect(summary()).toHaveTextContent('15 Nov 2026');
     });
 
+    it('saves the visit to the pub picked in the Add visit form, even one the filters hide', async () => {
+      // The default filter shows only visited pubs, so The Counting House is hidden
+      window.localStorage.removeItem('spoons-collector-visit-filter');
+      window.localStorage.setItem(
+        'spoons-collector-v2',
+        JSON.stringify([{ id: 'v1', locationId: 3, date: '2026-11-01', rating: 2 }]),
+      );
+      const user = renderApp();
+      await user.click(screen.getByRole('button', { name: 'Add visit' }));
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Pub' }), '4');
+      await user.click(screen.getByRole('button', { name: 'Save visit' }));
+      const saved = JSON.parse(window.localStorage.getItem('spoons-collector-v2')!) as { locationId: number }[];
+      expect(saved.map((visit) => visit.locationId).sort()).toEqual([3, 4]);
+      expect(summary()).toHaveTextContent('The Counting House');
+    });
+
     it('shows or dismisses the arrival banner', async () => {
       window.localStorage.setItem('spoons-collector-live-location', 'on');
       live.arrivedPubId = 3;

@@ -478,7 +478,7 @@ function App({ data }: { data: PubData }): React.JSX.Element {
           editor={editor}
           locations={locations}
           selectedId={selectedId}
-          onSelectPub={select}
+          onSelectPub={selectAnyPub}
         />
       )}
 
