@@ -127,6 +127,17 @@ describe('SpoonCard back', () => {
 });
 
 describe('SpoonCard', () => {
+  // Browsers leave inert content out of the Tab order; jsdom and
+  // user-event don't know inert, so this checks the attribute itself
+  it("makes the face that's turned away inert, so Tab can't reach its links", () => {
+    const { container, rerender } = render(<SpoonCard {...props()} />);
+    expect(back(container)).toHaveAttribute('inert');
+    expect(front(container)).not.toHaveAttribute('inert');
+    rerender(<SpoonCard {...props({ flipped: true })} />);
+    expect(back(container)).not.toHaveAttribute('inert');
+    expect(front(container)).toHaveAttribute('inert');
+  });
+
   it('reports clicks', async () => {
     const onClick = vi.fn();
     render(<SpoonCard {...props({ onClick })} />);

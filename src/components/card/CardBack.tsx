@@ -42,7 +42,8 @@ export const CardBack = ({
   // Loaded once the card is turned over
   const { text, status } = usePubHistory({ history, historyId }, !hidden);
   return (
-    <div className="card-face card-face-back" aria-hidden={hidden}>
+    // inert as well as aria-hidden, so Tab skips its links too
+    <div className="card-face card-face-back" aria-hidden={hidden} inert={hidden}>
       <CardHeader name={name} visited={visited} />
       <div className="card-back-body">
         <p className="card-back-label">History</p>

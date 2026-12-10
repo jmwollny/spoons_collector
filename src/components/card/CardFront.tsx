@@ -39,7 +39,8 @@ export const CardFront = ({
   compact,
   hidden,
 }: CardFrontProps): React.JSX.Element => (
-  <div className="card-face card-face-front" aria-hidden={hidden}>
+  // inert as well as aria-hidden, so Tab skips its links too
+  <div className="card-face card-face-front" aria-hidden={hidden} inert={hidden}>
     <CardHeader name={name} visited={visited} />
 
     <figure className="card-art-frame">
