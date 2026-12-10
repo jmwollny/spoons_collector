@@ -228,6 +228,11 @@ describe('crawl history', () => {
 
 describe('sharing crawls', () => {
   const crawl = makeCrawl({ startTime: 600, treasureHunt: true, startLabel: 'Leeds — centre' });
+  // The JSON inside a code, and a code made from any JSON
+  const sharedIn = (code: string): Record<string, unknown> =>
+    JSON.parse(atob(code.slice('SC1.'.length).replace(/-/g, '+').replace(/_/g, '/')));
+  const codeFor = (shared: unknown): string =>
+    `SC1.${btoa(JSON.stringify(shared)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
 
   it('round-trips a crawl through a code', () => {
     const code = encodeCrawl(crawl);
@@ -261,6 +266,30 @@ describe('sharing crawls', () => {
     expect(() => decodeCrawl('SC1.notvalid', samplePubs, new Set())).toThrow('damaged');
     const closed = encodeCrawl(makeCrawl({ stops: [{ pubId: 999, legMiles: 0, arrive: 600, meal: null, wasNew: true }] }));
     expect(() => decodeCrawl(closed, samplePubs, new Set())).toThrow('pubs have closed');
+  });
+
+  it('calls a code damaged when it decodes to the wrong shape', () => {
+    const good = sharedIn(encodeCrawl(crawl));
+    for (const shared of [
+      null,
+      42,
+      { ...good, st: 'abc' },
+      { ...good, st: [5] },
+      { ...good, st: [[1, 0, 600]] },
+      // A meal that isn't an index into the meals
+      { ...good, st: [[1, 0, 600, 'map']] },
+      { ...good, st: [[1, 0, 600, 9]] },
+      { ...good, a: 'Leeds' },
+    ]) {
+      expect(() => decodeCrawl(codeFor(shared), samplePubs, new Set())).toThrow(
+        'That crawl code is damaged. Try copying it again.',
+      );
+    }
+  });
+
+  it('ignores a start time that is not a number, rather than breaking the times', () => {
+    const code = codeFor({ ...sharedIn(encodeCrawl(crawl)), t: '600' });
+    expect(decodeCrawl(code, samplePubs, new Set()).startTime).toBeUndefined();
   });
 
   it('writes a message saying what the crawl is and how to join', () => {

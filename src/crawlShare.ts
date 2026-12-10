@@ -22,6 +22,33 @@ type Shared = {
   st: Array<[number, number, number, number]>;
 };
 
+const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+
+/**
+ * Whether decoded JSON has the shape of a shared crawl. Checks what
+ * decoding relies on; sanitiseCrawl checks the rest.
+ */
+const isShared = (value: unknown): value is Shared => {
+  if (typeof value !== 'object' || value === null) return false;
+  const shared = value as Record<string, unknown>;
+  return (
+    Array.isArray(shared.a) &&
+    shared.a.length === 2 &&
+    shared.a.every(isNumber) &&
+    Array.isArray(shared.st) &&
+    shared.st.every(
+      (stop) =>
+        Array.isArray(stop) &&
+        stop.length === 4 &&
+        stop.every(isNumber) &&
+        // An index into MEALS, so it can't pick up anything else on the array
+        Number.isInteger(stop[3]) &&
+        stop[3] >= 0 &&
+        stop[3] < MEALS.length,
+    )
+  );
+};
+
 const toBase64Url = (text: string): string =>
   btoa(String.fromCharCode(...new TextEncoder().encode(text)))
     .replace(/\+/g, '-')
@@ -62,26 +89,30 @@ export const decodeCrawl = (text: string, locations: PubLocation[], visitedIds: 
   if (!code) {
     throw new Error("That isn't a crawl code. It starts with SC1.");
   }
-  let shared: Shared;
+  const damaged = new Error('That crawl code is damaged. Try copying it again.');
+  let shared: unknown;
   try {
     shared = JSON.parse(fromBase64Url(code.slice(PREFIX.length)));
   } catch {
-    throw new Error('That crawl code is damaged. Try copying it again.');
+    throw damaged;
+  }
+  if (!isShared(shared)) {
+    throw damaged;
   }
   const crawl = sanitiseCrawl(
     {
       id: `crawl-${Date.now()}`,
       date: shared.d,
       style: 'any',
-      mode: shared.m === 'drive' ? 'drive' : 'walk',
+      mode: shared.m,
       stayMinutes: shared.s,
       startTime: shared.t,
       startLabel: shared.l,
-      startLat: shared.a?.[0],
-      startLon: shared.a?.[1],
+      startLat: shared.a[0],
+      startLon: shared.a[1],
       startIsPub: shared.p === 1,
-      treasureHunt: shared.h === 1 || undefined,
-      stops: (shared.st ?? []).map(([pubId, hundredths, arrive, meal]) => ({
+      treasureHunt: shared.h === 1,
+      stops: shared.st.map(([pubId, hundredths, arrive, meal]) => ({
         pubId,
         legMiles: hundredths / 100,
         arrive,

@@ -247,5 +247,50 @@ describe('sanitiseCrawl', () => {
     expect(sanitiseCrawl('crawl', pubs)).toBeNull();
     expect(sanitiseCrawl({ ...crawlWith({}), date: 'yesterday' }, pubs)).toBeNull();
     expect(sanitiseCrawl({ ...crawlWith({}), stops: 'lots' }, pubs)).toBeNull();
+    expect(sanitiseCrawl({ ...crawlWith({}), startLat: Number.NaN }, pubs)).toBeNull();
+  });
+
+  it('keeps only the first stop at each pub, so the crawl can still finish', () => {
+    const crawl = crawlWith({});
+    const twice = { ...crawl, stops: [...crawl.stops, crawl.stops[0]] };
+    expect(sanitiseCrawl(twice, pubs)?.stops.map((stop) => stop.pubId)).toEqual([1, 2]);
+  });
+
+  it('defaults a missing or unknown mode, style and meal', () => {
+    const crawl = crawlWith({});
+    const odd = { ...crawl, mode: 'teleport', style: 42, stops: [{ ...crawl.stops[0], meal: 'map' }] };
+    expect(sanitiseCrawl(odd, pubs)).toMatchObject({ mode: 'walk', style: 'any', stops: [{ meal: null }] });
+  });
+
+  it('leaves out optional fields that are broken, and fields a crawl never has', () => {
+    const odd = {
+      ...crawlWith({}),
+      startTime: '600',
+      revealed: 'all',
+      streetPath: [[53.8, -1.55], ['x', 1]],
+      unlockedAtStart: ['Crawler', 7],
+      extra: 'surprise',
+    };
+    const crawl = sanitiseCrawl(odd, pubs)!;
+    expect(crawl.startTime).toBeUndefined();
+    expect(crawl.revealed).toBeUndefined();
+    expect(crawl.streetPath).toBeUndefined();
+    expect(crawl.unlockedAtStart).toEqual(['Crawler']);
+    expect(crawl).not.toHaveProperty('extra');
+  });
+
+  it('keeps valid optional fields', () => {
+    const full = {
+      ...crawlWith({}),
+      startTime: 600,
+      treasureHunt: true,
+      revealed: [1],
+      followStreets: true,
+      streetPath: [
+        [53.8, -1.55],
+        [53.801, -1.55],
+      ],
+    };
+    expect(sanitiseCrawl(full, pubs)).toEqual(full);
   });
 });

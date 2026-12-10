@@ -400,10 +400,58 @@ const STORAGE_KEY = 'spoons-collector-crawl-v1';
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 
+const isFiniteNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
+
+const isPoint = (value: unknown): value is [number, number] =>
+  Array.isArray(value) && value.length === 2 && value.every(isFiniteNumber);
+
+const CRAWL_STYLES: readonly CrawlStyle[] = ['new', 'rarity', 'any'];
+const TRAVEL_MODES: readonly TravelMode[] = ['walk', 'drive'];
+const MEAL_NAMES: readonly Meal[] = ['Breakfast', 'Lunch', 'Dinner', 'Nightcap'];
+
+const isOneOf = <T extends string>(options: readonly T[], value: unknown): value is T =>
+  options.includes(value as T);
+
 /**
- * A crawl read from storage or a backup file, checked to be one, without
- * any stops whose pub is no longer in the data. Null if it isn't a crawl or
- * no stops are left.
+ * The stops of a crawl read from outside, keeping only well-formed ones
+ * whose pub is still in the data, and only the first stop at each pub (a
+ * pub listed twice could never be ticked off twice, so the crawl would
+ * never finish)
+ */
+const sanitiseStops = (stops: unknown[], locations: PubLocation[]): CrawlStop[] => {
+  const ids = new Set(locations.map((location) => location.id));
+  const seen = new Set<number>();
+  return stops.flatMap((stop) => {
+    if (
+      !isObject(stop) ||
+      !isFiniteNumber(stop.pubId) ||
+      !isFiniteNumber(stop.legMiles) ||
+      !isFiniteNumber(stop.arrive) ||
+      !ids.has(stop.pubId) ||
+      seen.has(stop.pubId)
+    ) {
+      return [];
+    }
+    seen.add(stop.pubId);
+    return [
+      {
+        pubId: stop.pubId,
+        legMiles: stop.legMiles,
+        arrive: stop.arrive,
+        meal: isOneOf(MEAL_NAMES, stop.meal) ? stop.meal : null,
+        wasNew: stop.wasNew !== false,
+      },
+    ];
+  });
+};
+
+/**
+ * A crawl read from storage, a backup file or a shared code, checked to be
+ * one and rebuilt from the fields it should have, without any stops whose
+ * pub is no longer in the data. Fields older crawls may lack get defaults;
+ * optional fields that aren't valid are left out. Null if it isn't a crawl
+ * or no stops are left.
  */
 export const sanitiseCrawl = (value: unknown, locations: PubLocation[]): Crawl | null => {
   if (
@@ -412,23 +460,37 @@ export const sanitiseCrawl = (value: unknown, locations: PubLocation[]): Crawl |
     typeof value.date !== 'string' ||
     !/^\d{4}-\d{2}-\d{2}$/.test(value.date) ||
     typeof value.startLabel !== 'string' ||
-    typeof value.startLat !== 'number' ||
-    typeof value.startLon !== 'number' ||
-    typeof value.stayMinutes !== 'number' ||
+    !isFiniteNumber(value.startLat) ||
+    !isFiniteNumber(value.startLon) ||
+    !isFiniteNumber(value.stayMinutes) ||
     !Array.isArray(value.stops)
   ) {
     return null;
   }
-  const ids = new Set(locations.map((location) => location.id));
-  const stops = value.stops.filter(
-    (stop): stop is CrawlStop =>
-      isObject(stop) &&
-      typeof stop.pubId === 'number' &&
-      typeof stop.legMiles === 'number' &&
-      typeof stop.arrive === 'number' &&
-      ids.has(stop.pubId),
-  );
-  return stops.length > 0 ? ({ ...value, stops } as Crawl) : null;
+  const stops = sanitiseStops(value.stops, locations);
+  if (stops.length === 0) {
+    return null;
+  }
+  return {
+    id: value.id,
+    date: value.date,
+    style: isOneOf(CRAWL_STYLES, value.style) ? value.style : 'any',
+    mode: isOneOf(TRAVEL_MODES, value.mode) ? value.mode : 'walk',
+    stayMinutes: value.stayMinutes,
+    startLabel: value.startLabel,
+    startLat: value.startLat,
+    startLon: value.startLon,
+    startIsPub: value.startIsPub === true,
+    stops,
+    ...(Array.isArray(value.unlockedAtStart) && {
+      unlockedAtStart: value.unlockedAtStart.filter((title): title is string => typeof title === 'string'),
+    }),
+    ...(isFiniteNumber(value.startTime) && { startTime: value.startTime }),
+    ...(value.treasureHunt === true && { treasureHunt: true }),
+    ...(Array.isArray(value.revealed) && { revealed: value.revealed.filter(isFiniteNumber) }),
+    ...(typeof value.followStreets === 'boolean' && { followStreets: value.followStreets }),
+    ...(Array.isArray(value.streetPath) && value.streetPath.every(isPoint) && { streetPath: value.streetPath }),
+  };
 };
 
 /** The saved crawl, if there is one */
