@@ -128,7 +128,7 @@ export const CrawlPlanner = ({
           {planning ? 'Planning…' : 'Plan my crawl'}
         </ActionButton>
 
-        <JoinCrawl locations={locations} visitedIds={visitedIds} onJoin={onPlan} />
+        <JoinCrawl locations={locations} visitedIds={visitedIds} today={today} onJoin={onPlan} />
       </form>
     </Modal>
   );

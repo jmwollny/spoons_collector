@@ -80,11 +80,31 @@ export const encodeCrawl = (crawl: Crawl): string => {
 /** Finds a crawl code in pasted text or a link, e.g. a whole message */
 export const findCrawlCode = (text: string): string | null => text.match(/SC1\.[A-Za-z0-9_-]+/)?.[0] ?? null;
 
+/** A short, stable fingerprint of a code (FNV-1a), for the joined crawl's id */
+const fingerprint = (text: string): string => {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index++) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(36);
+};
+
 /**
  * The crawl a code describes, ready to start. Which pubs are new depends
  * on the joiner's own visits. Throws an Error fit to show if it can't.
+ *
+ * A code from an earlier day starts from `today`, as a stop is ticked off
+ * by a visit on or after the crawl's day, and older visits shouldn't
+ * count. The id comes from the code and the day, so joining the same crawl
+ * again that day can't add it to the finished crawls twice.
  */
-export const decodeCrawl = (text: string, locations: PubLocation[], visitedIds: Set<number>): Crawl => {
+export const decodeCrawl = (
+  text: string,
+  locations: PubLocation[],
+  visitedIds: Set<number>,
+  today: string,
+): Crawl => {
   const code = findCrawlCode(text);
   if (!code) {
     throw new Error("That isn't a crawl code. It starts with SC1.");
@@ -99,10 +119,11 @@ export const decodeCrawl = (text: string, locations: PubLocation[], visitedIds: 
   if (!isShared(shared)) {
     throw damaged;
   }
+  const date = typeof shared.d === 'string' && shared.d > today ? shared.d : today;
   const crawl = sanitiseCrawl(
     {
-      id: `crawl-${Date.now()}`,
-      date: shared.d,
+      id: `crawl-joined-${fingerprint(code)}-${date}`,
+      date,
       style: 'any',
       mode: shared.m,
       stayMinutes: shared.s,

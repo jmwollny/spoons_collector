@@ -237,7 +237,7 @@ describe('sharing crawls', () => {
   it('round-trips a crawl through a code', () => {
     const code = encodeCrawl(crawl);
     expect(code).toMatch(/^SC1\.[A-Za-z0-9_-]+$/);
-    const joined = decodeCrawl(code, samplePubs, new Set([1]));
+    const joined = decodeCrawl(code, samplePubs, new Set([1]), '2026-11-15');
     expect(joined).toMatchObject({
       date: '2026-11-15',
       mode: 'walk',
@@ -255,17 +255,33 @@ describe('sharing crawls', () => {
     ]);
   });
 
+  it('starts an old code from today, so only visits from today tick stops off', () => {
+    const joined = decodeCrawl(encodeCrawl(crawl), samplePubs, new Set(), '2026-11-20');
+    expect(joined.date).toBe('2026-11-20');
+    // A crawl planned for a later day keeps its day
+    expect(decodeCrawl(encodeCrawl(crawl), samplePubs, new Set(), '2026-11-10').date).toBe('2026-11-15');
+  });
+
+  it('gives the same crawl the same id when joined again that day, so it counts once', () => {
+    const code = encodeCrawl(crawl);
+    const first = decodeCrawl(code, samplePubs, new Set(), '2026-11-20');
+    expect(decodeCrawl(code, samplePubs, new Set(), '2026-11-20').id).toBe(first.id);
+    // Doing it again another day is another crawl
+    expect(decodeCrawl(code, samplePubs, new Set(), '2026-11-21').id).not.toBe(first.id);
+    expect(decodeCrawl(encodeCrawl({ ...crawl, stayMinutes: 30 }), samplePubs, new Set(), '2026-11-20').id).not.toBe(first.id);
+  });
+
   it('finds the code inside a whole message or link', () => {
     const code = encodeCrawl(crawl);
     expect(findCrawlCode(`Join me! spoonscollector://crawl/${code} see you there`)).toBe(code);
-    expect(decodeCrawl(crawlShareText(crawl), samplePubs, new Set()).stops).toHaveLength(2);
+    expect(decodeCrawl(crawlShareText(crawl), samplePubs, new Set(), '2026-11-15').stops).toHaveLength(2);
   });
 
   it('explains codes it cannot use', () => {
-    expect(() => decodeCrawl('hello', samplePubs, new Set())).toThrow("isn't a crawl code");
-    expect(() => decodeCrawl('SC1.notvalid', samplePubs, new Set())).toThrow('damaged');
+    expect(() => decodeCrawl('hello', samplePubs, new Set(), '2026-11-15')).toThrow("isn't a crawl code");
+    expect(() => decodeCrawl('SC1.notvalid', samplePubs, new Set(), '2026-11-15')).toThrow('damaged');
     const closed = encodeCrawl(makeCrawl({ stops: [{ pubId: 999, legMiles: 0, arrive: 600, meal: null, wasNew: true }] }));
-    expect(() => decodeCrawl(closed, samplePubs, new Set())).toThrow('pubs have closed');
+    expect(() => decodeCrawl(closed, samplePubs, new Set(), '2026-11-15')).toThrow('pubs have closed');
   });
 
   it('calls a code damaged when it decodes to the wrong shape', () => {
@@ -281,7 +297,7 @@ describe('sharing crawls', () => {
       { ...good, st: [[1, 0, 600, 9]] },
       { ...good, a: 'Leeds' },
     ]) {
-      expect(() => decodeCrawl(codeFor(shared), samplePubs, new Set())).toThrow(
+      expect(() => decodeCrawl(codeFor(shared), samplePubs, new Set(), '2026-11-15')).toThrow(
         'That crawl code is damaged. Try copying it again.',
       );
     }
@@ -289,7 +305,7 @@ describe('sharing crawls', () => {
 
   it('ignores a start time that is not a number, rather than breaking the times', () => {
     const code = codeFor({ ...sharedIn(encodeCrawl(crawl)), t: '600' });
-    expect(decodeCrawl(code, samplePubs, new Set()).startTime).toBeUndefined();
+    expect(decodeCrawl(code, samplePubs, new Set(), '2026-11-15').startTime).toBeUndefined();
   });
 
   it('writes a message saying what the crawl is and how to join', () => {

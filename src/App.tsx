@@ -107,7 +107,7 @@ function App({ data }: { data: PubData }): React.JSX.Element {
   const incomingCrawl = useMemo(() => {
     if (!incoming.code) return null;
     try {
-      return { crawl: { ...decodeCrawl(incoming.code, locations, visitedLocationIds), followStreets: true }, error: null };
+      return { crawl: { ...decodeCrawl(incoming.code, locations, visitedLocationIds, today), followStreets: true }, error: null };
     } catch (error) {
       return { crawl: null, error: error instanceof Error ? error.message : String(error) };
     }

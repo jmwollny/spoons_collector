@@ -6,11 +6,13 @@ import type { Crawl } from '../../crawl';
 type JoinCrawlProps = {
   locations: PubLocation[];
   visitedIds: Set<number>;
+  // YYYY-MM-DD; a crawl from an earlier day starts from today
+  today: string;
   onJoin: (crawl: Crawl) => void;
 };
 
 /** Joins a crawl a friend shared, from its code or the whole message */
-export const JoinCrawl = ({ locations, visitedIds, onJoin }: JoinCrawlProps): React.JSX.Element => {
+export const JoinCrawl = ({ locations, visitedIds, today, onJoin }: JoinCrawlProps): React.JSX.Element => {
   const fieldId = useId();
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -18,7 +20,7 @@ export const JoinCrawl = ({ locations, visitedIds, onJoin }: JoinCrawlProps): Re
   const join = (): void => {
     try {
       // Following the streets only sends the pubs' locations
-      onJoin({ ...decodeCrawl(text, locations, visitedIds), followStreets: true });
+      onJoin({ ...decodeCrawl(text, locations, visitedIds, today), followStreets: true });
     } catch (joinError) {
       setError(joinError instanceof Error ? joinError.message : String(joinError));
     }
