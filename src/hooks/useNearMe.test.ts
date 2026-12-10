@@ -30,6 +30,28 @@ describe('useNearMe', () => {
     expect(onFound).toHaveBeenCalledWith({ lat: 53.8, lon: -1.5 }, null);
   });
 
+  it('calls the latest onFound, if it changed while finding the user', async () => {
+    let finish: (value: { lat: number; lon: number }) => void = () => {};
+    vi.mocked(getCurrentLocation).mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    const first = vi.fn();
+    const latest = vi.fn();
+    const { result, rerender } = renderHook(({ onFound }) => useNearMe(samplePubs, new Set(), onFound), {
+      initialProps: { onFound: first },
+    });
+    let search: Promise<void>;
+    act(() => {
+      search = result.current.nearMe();
+    });
+    // The app moved on (into a crawl, say) while the location was coming
+    rerender({ onFound: latest });
+    await act(async () => {
+      finish({ lat: 53.8, lon: -1.5 });
+      await search;
+    });
+    expect(latest).toHaveBeenCalledOnce();
+    expect(first).not.toHaveBeenCalled();
+  });
+
   it('shows it is working', async () => {
     let finish: (value: { lat: number; lon: number }) => void = () => {};
     vi.mocked(getCurrentLocation).mockReturnValue(new Promise((resolve) => (finish = resolve)));

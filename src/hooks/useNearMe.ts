@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PubLocation } from '../types';
 import { distanceMiles } from '../utils';
 import { getCurrentLocation, type Position } from '../location';
@@ -22,12 +22,19 @@ export const useNearMe = (
   const [userPosition, setUserPosition] = useState<Position | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
+  // As they are when the location arrives, not when Near me was tapped: the
+  // app may have moved on (into a crawl, say) while finding the user
+  const latest = useRef({ locations, visitedLocationIds, onFound });
+  useEffect(() => {
+    latest.current = { locations, visitedLocationIds, onFound };
+  });
 
   const nearMe = async (): Promise<void> => {
     setLocating(true);
     setLocationError(null);
     try {
       const position = await getCurrentLocation();
+      const { locations, visitedLocationIds, onFound } = latest.current;
       const nearest = locations
         .filter((location) => !visitedLocationIds.has(location.id))
         .reduce<{ id: number; miles: number } | null>((closest, location) => {
