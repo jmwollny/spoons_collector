@@ -1,4 +1,5 @@
 import { useId, useRef, type ReactNode } from 'react';
+import { useBackdropDismiss } from '../hooks/useBackdropDismiss';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { useDismiss } from '../hooks/useDismiss';
 
@@ -33,11 +34,12 @@ export const Modal = ({
   const panel = useRef<HTMLDivElement>(null);
   useDismiss(onClose);
   useDialogFocus(panel, role === 'alertdialog' ? 'firstControl' : 'dialog');
+  const backdrop = useBackdropDismiss(onClose);
 
   const heading = <h2 id={titleId}>{title}</h2>;
 
   return (
-    <div className="visit-form-modal-backdrop" onClick={onClose}>
+    <div className="visit-form-modal-backdrop" {...backdrop}>
       <div
         ref={panel}
         tabIndex={-1}
@@ -45,7 +47,6 @@ export const Modal = ({
         role={role}
         aria-modal="true"
         aria-labelledby={titleId}
-        onClick={(event) => event.stopPropagation()}
       >
         {closeLabel ? (
           <div className="visit-form-modal-header">

@@ -64,6 +64,22 @@ describe('Modal', () => {
     expect(screen.getByRole('button', { name: 'Add visit' })).toHaveFocus();
   });
 
+  it("doesn't close when a press starts inside and ends outside, as when selecting text", async () => {
+    const onClose = vi.fn();
+    render(
+      <Modal title="Add visit" onClose={onClose}>
+        <input aria-label="Notes" defaultValue="Quiz night" />
+      </Modal>,
+    );
+    const backdrop = screen.getByRole('dialog').parentElement!;
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: screen.getByRole('textbox', { name: 'Notes' }) },
+      { target: backdrop },
+      { keys: '[/MouseLeft]', target: backdrop },
+    ]);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it("doesn't close on a click inside", async () => {
     const onClose = vi.fn();
     render(
