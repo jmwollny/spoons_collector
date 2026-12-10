@@ -59,6 +59,11 @@ export const CrawlStopRow = ({
       <span className={`crawl-stop-number rarity-${pub.rarity.toLowerCase()}`} aria-hidden="true">
         {isDone ? '✓' : index + 1}
       </span>
+      {/* The number and ✓ above, in words */}
+      <span className="visually-hidden">
+        Stop {index + 1}
+        {isDone && ', visited'}
+      </span>
       {isHidden ? (
         <div className="crawl-stop-main">
           <span className="crawl-stop-name">Mystery stop</span>

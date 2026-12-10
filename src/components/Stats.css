@@ -241,3 +241,8 @@
   color: #475569;
   font-size: 0.9rem;
 }
+
+/* Always in the page (for screen readers); takes no space until it has a message */
+.year-in-spoons-status:empty {
+  margin: 0;
+}

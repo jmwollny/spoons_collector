@@ -34,10 +34,10 @@ describe('SpoonCard front', () => {
     const face = within(front(container));
     expect(face.getByRole('heading', { name: 'The Cuthbert Brodrick' })).toBeInTheDocument();
     expect(face.getByText('Visited')).toBeInTheDocument();
-    expect(face.getByRole('img', { name: 'The Cuthbert Brodrick' })).toHaveAttribute(
-      'src',
-      '/images/1783.webp',
-    );
+    // The name is in the heading just above, so the photo's alt doesn't repeat it
+    const photo = container.querySelector('.card-art-image');
+    expect(photo).toHaveAttribute('src', '/images/1783.webp');
+    expect(photo).toHaveAttribute('alt', '');
     expect(face.getByText('Yorkshire and The Humber')).toBeInTheDocument();
     expect(stat(container, 'Rarity')).toHaveTextContent('Rare');
     expect(stat(container, 'Locality')).toHaveTextContent('Leeds');

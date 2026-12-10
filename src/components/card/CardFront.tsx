@@ -48,7 +48,8 @@ export const CardFront = ({
       {photoUrl && (
         <img
           src={photoUrl}
-          alt={name}
+          // Decorative: the pub's name is in the heading just above
+          alt=""
           className="card-art-image"
           loading="lazy"
           decoding="async"

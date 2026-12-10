@@ -14,6 +14,8 @@ describe('ProgressRow', () => {
     const bar = screen.getByRole('progressbar', { name: 'Scotland' });
     expect(bar).toHaveAttribute('aria-valuenow', '1');
     expect(bar).toHaveAttribute('aria-valuemax', '4');
+    // Read as on screen, not as a percentage
+    expect(bar).toHaveAttribute('aria-valuetext', '1 of 4');
     expect(bar.firstElementChild).toHaveStyle({ width: '25%' });
   });
 

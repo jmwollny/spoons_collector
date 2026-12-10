@@ -87,11 +87,10 @@ export const YearInSpoons = ({ visits, pubsById, onClose }: YearInSpoonsProps): 
       <ActionButton onClick={share} disabled={sharing}>
         {sharing ? 'Making the image…' : 'Share as an image'}
       </ActionButton>
-      {status && (
-        <p className="year-in-spoons-status" role="status">
-          {status}
-        </p>
-      )}
+      {/* Always there, so screen readers notice when a message arrives in it */}
+      <p className="year-in-spoons-status" role="status">
+        {status}
+      </p>
     </Modal>
   );
 };

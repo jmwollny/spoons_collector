@@ -89,7 +89,8 @@ describe('StatsPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Share as an image' }));
     expect(drawYearCard).toHaveBeenCalledWith(expect.objectContaining({ year: 2026, pubs: 3 }));
     expect(shareFile).toHaveBeenCalledWith(image, 'year-in-spoons-2026.png', 'My 2026 in Spoons');
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    // There from the start, so screen readers notice when a message arrives
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 
   it('says where a downloaded image went, or why it failed', async () => {

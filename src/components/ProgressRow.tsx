@@ -24,6 +24,8 @@ export const ProgressRow = ({ label, visited, total, color }: ProgressRowProps):
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={visited}
+        // Read as on screen ("1 of 4"), not as a percentage
+        aria-valuetext={`${visited} of ${total}`}
       >
         <div
           className="progress-bar-fill"

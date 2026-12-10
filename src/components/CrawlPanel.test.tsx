@@ -87,6 +87,9 @@ describe('CrawlPanel', () => {
     renderPanel({ indexedVisits: { 1: [makeVisit(1, '2026-11-15')] } });
     expect(stops()[0]).toHaveClass('is-done');
     expect(within(stops()[0]).getByText('✓')).toBeInTheDocument();
+    // The ✓ is for the eye; screen readers are told in words
+    expect(within(stops()[0]).getByText('Stop 1, visited')).toHaveClass('visually-hidden');
+    expect(within(stops()[1]).getByText('Stop 2')).toHaveClass('visually-hidden');
     expect(within(stops()[0]).queryByRole('button', { name: /^Check in at/ })).not.toBeInTheDocument();
     expect(stops()[1]).toHaveClass('is-next');
     expect(screen.getByRole('progressbar', { name: 'Pubs visited' })).toHaveAttribute('aria-valuenow', '1');
