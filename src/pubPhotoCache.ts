@@ -54,12 +54,20 @@ const download = async (pub: CachedPub): Promise<void> => {
   try {
     const response = await fetch(pub.imgUrl!);
     if (!response.ok) return;
+    const photo = await response.blob();
+    // A bot check or error page can come back as 200; saved, it would be
+    // kept as this pub's photo for good
+    if (!photo.type.startsWith('image/')) return;
+    // Written under another name first, so a write cut short (the app
+    // closed, say) never leaves a broken photo that looks saved
+    const partName = `${FOLDER}/${name}.part`;
     await Filesystem.writeFile({
-      path: `${FOLDER}/${name}`,
-      data: await blobToBase64(await response.blob()),
+      path: partName,
+      data: await blobToBase64(photo),
       directory: Directory.Cache,
       recursive: true,
     });
+    await Filesystem.rename({ from: partName, to: `${FOLDER}/${name}`, directory: Directory.Cache });
     saved?.add(name);
   } catch {
     // Offline, or out of space: try again next time it's shown
@@ -85,10 +93,12 @@ export const keepPubPhoto = async (pub: CachedPub): Promise<void> => {
 };
 
 /** Calls back once the saved photos are known; returns an unsubscribe */
-export const subscribeToPubPhotos = (listener: () => void): () => boolean => {
+export const subscribeToPubPhotos = (listener: () => void): (() => void) => {
   listeners.add(listener);
   void load();
-  return (): boolean => listeners.delete(listener);
+  return (): void => {
+    listeners.delete(listener);
+  };
 };
 
 /** Changes once the saved photos are known */

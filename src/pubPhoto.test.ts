@@ -9,7 +9,7 @@ vi.mock('@capacitor/core', () => ({
   Capacitor: { isNativePlatform: vi.fn(() => false), convertFileSrc: (uri: string) => `app://${uri}` },
 }));
 vi.mock('@capacitor/filesystem', () => ({
-  Filesystem: { getUri: vi.fn(), readdir: vi.fn(), writeFile: vi.fn() },
+  Filesystem: { getUri: vi.fn(), readdir: vi.fn(), writeFile: vi.fn(), rename: vi.fn() },
   Directory: { Cache: 'CACHE' },
 }));
 
@@ -31,8 +31,8 @@ describe('pubPhotoUrl', () => {
 });
 
 // What fetch gives for a photo (jsdom's Blob, which its FileReader can read)
-const photoResponse = (ok = true) =>
-  ({ ok, blob: async () => new Blob(['jpeg bytes'], { type: 'image/jpeg' }) }) as Response;
+const photoResponse = (ok = true, type = 'image/jpeg') =>
+  ({ ok, blob: async () => new Blob(['jpeg bytes'], { type }) }) as Response;
 
 describe('usePubPhotoUrl', () => {
   beforeEach(() => {
@@ -41,6 +41,7 @@ describe('usePubPhotoUrl', () => {
     vi.mocked(Filesystem.getUri).mockResolvedValue({ uri: 'file:///cache/pub-photos' });
     vi.mocked(Filesystem.readdir).mockReset();
     vi.mocked(Filesystem.writeFile).mockReset().mockResolvedValue({ uri: '' });
+    vi.mocked(Filesystem.rename).mockReset().mockResolvedValue();
     vi.stubGlobal('fetch', vi.fn(async () => photoResponse()));
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -54,14 +55,21 @@ describe('usePubPhotoUrl', () => {
     vi.mocked(Filesystem.readdir).mockRejectedValue(new Error('Folder does not exist'));
     const { result } = renderHook(() => usePubPhotoUrl(pub, true));
     expect(result.current).toBe('https://www.jdwetherspoon.com/7.jpg');
+    // Written under a temporary name, then renamed, so a write cut short
+    // never leaves a broken photo that looks saved
     await waitFor(() =>
-      expect(Filesystem.writeFile).toHaveBeenCalledWith({
-        path: 'pub-photos/7.jpg',
-        data: btoa('jpeg bytes'),
+      expect(Filesystem.rename).toHaveBeenCalledWith({
+        from: 'pub-photos/7.jpg.part',
+        to: 'pub-photos/7.jpg',
         directory: 'CACHE',
-        recursive: true,
       }),
     );
+    expect(Filesystem.writeFile).toHaveBeenCalledWith({
+      path: 'pub-photos/7.jpg.part',
+      data: btoa('jpeg bytes'),
+      directory: 'CACHE',
+      recursive: true,
+    });
     expect(fetch).toHaveBeenCalledWith('https://www.jdwetherspoon.com/7.jpg');
   });
 
@@ -86,8 +94,8 @@ describe('usePubPhotoUrl', () => {
     first.forEach((done) => done());
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(3));
     finish.forEach((done) => done());
-    await waitFor(() => expect(Filesystem.writeFile).toHaveBeenCalledTimes(3));
-    expect(vi.mocked(Filesystem.writeFile).mock.calls.map(([options]) => options.path)).toEqual([
+    await waitFor(() => expect(Filesystem.rename).toHaveBeenCalledTimes(3));
+    expect(vi.mocked(Filesystem.rename).mock.calls.map(([options]) => options.to)).toEqual([
       'pub-photos/1.png',
       'pub-photos/2.png',
       'pub-photos/3.png',
@@ -99,6 +107,15 @@ describe('usePubPhotoUrl', () => {
     vi.mocked(fetch).mockResolvedValue(photoResponse(false));
     renderHook(() => usePubPhotoUrl(pub, true));
     await waitFor(() => expect(fetch).toHaveBeenCalled());
+    expect(Filesystem.writeFile).not.toHaveBeenCalled();
+  });
+
+  it("doesn't save a page that isn't a photo, such as a bot check", async () => {
+    savedFiles();
+    vi.mocked(fetch).mockResolvedValue(photoResponse(true, 'text/html'));
+    renderHook(() => usePubPhotoUrl(pub, true));
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(Filesystem.writeFile).not.toHaveBeenCalled();
   });
 
