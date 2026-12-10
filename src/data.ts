@@ -20,6 +20,12 @@ export type PubData = {
   initialMapBounds: [[number, number], [number, number]];
 };
 
+// South-west and north-east corners of Great Britain, roughly
+const GREAT_BRITAIN: PubData['initialMapBounds'] = [
+  [49.9, -8.2],
+  [60.9, 1.8],
+];
+
 export const buildPubData = (spoons: RawSpoon[]): PubData => {
   // The app identifies pubs by Wetherspoon's own id (jdwId) rather than the
   // OSM id, which changes whenever a mapper redraws a pub and would orphan
@@ -33,16 +39,20 @@ export const buildPubData = (spoons: RawSpoon[]): PubData => {
     locations,
     pubsById: new Map(locations.map((location) => [location.id, location])),
     regions: Array.from(new Set(locations.map((location) => location.region))).sort(),
-    initialMapBounds: [
-      [
-        Math.min(...locations.map((location) => location.lat)),
-        Math.min(...locations.map((location) => location.lon)),
-      ],
-      [
-        Math.max(...locations.map((location) => location.lat)),
-        Math.max(...locations.map((location) => location.lon)),
-      ],
-    ],
+    // Around every pub; with none (Math.min of nothing is Infinity), Great Britain
+    initialMapBounds:
+      locations.length === 0
+        ? GREAT_BRITAIN
+        : [
+            [
+              Math.min(...locations.map((location) => location.lat)),
+              Math.min(...locations.map((location) => location.lon)),
+            ],
+            [
+              Math.max(...locations.map((location) => location.lat)),
+              Math.max(...locations.map((location) => location.lon)),
+            ],
+          ],
   };
 };
 

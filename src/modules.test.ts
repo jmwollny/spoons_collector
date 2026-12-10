@@ -111,6 +111,13 @@ describe('pub data', () => {
     ]);
   });
 
+  it('bounds the map around Great Britain when there are no pubs, rather than infinity', () => {
+    const [[south, west], [north, east]] = buildPubData([]).initialMapBounds;
+    expect([south, west, north, east].every(Number.isFinite)).toBe(true);
+    expect(south).toBeLessThan(north);
+    expect(west).toBeLessThan(east);
+  });
+
   describe('loadPubData', () => {
     beforeEach(() => vi.stubGlobal('fetch', vi.fn()));
     afterEach(() => vi.unstubAllGlobals());
