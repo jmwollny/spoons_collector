@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PubLocation, VisitEntry } from '../types';
-import type { CrawlRoute } from '../components/Map';
+import type { CrawlRoute } from '../components/PubMap';
 import { isStopDone, loadCrawl, saveCrawl, type Crawl } from '../crawl';
 import {
   completedCrawl,

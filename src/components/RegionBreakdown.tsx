@@ -1,17 +1,18 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { ProgressCard } from './ProgressCard';
 import type { PubLocation } from '../types';
 import { ProgressRow } from './ProgressRow';
 
-interface RegionBreakdownProps {
+type RegionBreakdownProps = {
   locations: PubLocation[];
   visitedLocationIds: Set<number>;
-}
+};
 
-export const RegionBreakdown: React.FC<RegionBreakdownProps> = ({
+/** How many of each region's pubs the user has visited, regions A to Z */
+export const RegionBreakdown = ({
   locations,
   visitedLocationIds,
-}) => {
+}: RegionBreakdownProps): React.JSX.Element => {
   const breakdowns = useMemo(() => {
     const grouped = locations.reduce<
       Record<string, { total: number; visited: number }>

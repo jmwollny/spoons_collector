@@ -495,7 +495,7 @@
    Phones
    ========================================== */
 @media (max-width: 600px) {
-  /* The map shows a slim bar for the selected pub instead (see Map.css) */
+  /* The map shows a slim bar for the selected pub instead (see PubMap.css) */
   .spoon-card.small {
     display: none;
   }

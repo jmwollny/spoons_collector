@@ -1,24 +1,25 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { ProgressCard } from './ProgressCard';
 import type { PubLocation, VisitEntry } from '../types';
 import { getAchievements, isUnlocked } from '../achievements';
 import type { CompletedCrawl } from '../crawlScore';
 
-interface AchievementsProps {
+type AchievementsProps = {
   locations: PubLocation[];
   visitedLocationIds: Set<number>;
   // Each pub's visits
   indexedVisits: Record<number, VisitEntry[]>;
   // Crawls finished
   crawls?: CompletedCrawl[];
-}
+};
 
-export const Achievements: React.FC<AchievementsProps> = ({
+/** The achievements, with progress towards each and those unlocked marked */
+export const Achievements = ({
   locations,
   visitedLocationIds,
   indexedVisits,
   crawls = [],
-}) => {
+}: AchievementsProps): React.JSX.Element => {
   const achievementsList = useMemo(
     () => getAchievements(locations, visitedLocationIds, indexedVisits, crawls),
     [locations, visitedLocationIds, indexedVisits, crawls],

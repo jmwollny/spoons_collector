@@ -17,7 +17,7 @@ import { useNearMe } from './hooks/useNearMe';
 import { useLiveArrival } from './hooks/useLiveArrival';
 import { useMapExpanded } from './hooks/useMapExpanded';
 import { useActiveTrail } from './hooks/useActiveTrail';
-import { Map } from './components/Map';
+import { PubMap } from './components/PubMap';
 import { Visits } from './components/Visits';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { BackupReminder } from './components/BackupReminder';
@@ -260,7 +260,7 @@ function App({ data }: { data: PubData }): React.JSX.Element {
               className={`map-viewport-wrapper ${mapExpanded.isExpanded ? 'is-expanded' : ''}`}
               ref={mapRef}
             >
-              <Map
+              <PubMap
                 locations={filters.filteredLocations}
                 visitedLocationIds={visitedLocationIds}
                 selectedLocationId={selectedId}
@@ -283,7 +283,7 @@ function App({ data }: { data: PubData }): React.JSX.Element {
                   trail={trail}
                   onOpen={() => setIsCardViewerOpen(true)}
                 />
-              </Map>
+              </PubMap>
 
               <MapPubCard
                 pub={selectedPub}

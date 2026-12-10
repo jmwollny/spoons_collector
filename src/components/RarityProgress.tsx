@@ -17,6 +17,7 @@ type RarityProgressProps = {
   visitedLocationIds: Set<number>;
 };
 
+/** How many pubs of each rarity the user has visited, rarest first */
 export const RarityProgress = ({ locations, visitedLocationIds }: RarityProgressProps): React.JSX.Element => {
   const tiers = useMemo(
     () =>

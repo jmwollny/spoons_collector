@@ -3,7 +3,7 @@ import { MapContainer, TileLayer } from 'react-leaflet';
 import type L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'react-leaflet-cluster/dist/assets/MarkerCluster.css';
-import './Map.css';
+import './PubMap.css';
 import './Crawl.css';
 import { MapCamera } from './map/MapCamera';
 import { PubMarkers, type MapPub } from './map/PubMarkers';
@@ -15,7 +15,7 @@ import { MapToast } from './map/MapToast';
 
 export type { CrawlRoute } from './map/CrawlRouteLayer';
 
-interface MapProps {
+type PubMapProps = {
   locations: MapPub[];
   visitedLocationIds: Set<number>;
   selectedLocationId: number;
@@ -39,10 +39,10 @@ interface MapProps {
   livePosition?: { lat: number; lon: number; accuracy: number } | null;
   // Changes whenever the map should zoom to show the whole crawl
   routeFitKey: number;
-}
+};
 
 /** The map of pubs, with the crawl route, the user's position and controls */
-export function Map({
+export const PubMap = ({
   locations,
   visitedLocationIds,
   selectedLocationId,
@@ -58,7 +58,7 @@ export function Map({
   crawlRoute,
   routeFitKey,
   livePosition,
-}: MapProps): React.JSX.Element {
+}: PubMapProps): React.JSX.Element => {
   // On phones the key folds away behind a button while the map fills the screen
   const [isKeyOpen, setIsKeyOpen] = useState(false);
   const selected = locations.find((location) => location.id === selectedLocationId);
@@ -116,4 +116,4 @@ export function Map({
       <MapLegend />
     </div>
   );
-}
+};

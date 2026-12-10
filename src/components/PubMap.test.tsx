@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Map } from './Map';
+import { PubMap } from './PubMap';
 import { resetFakeMap } from '../test/leafletStub';
 import { samplePubs } from '../test/fixtures';
 
@@ -10,7 +10,7 @@ vi.mock('react-leaflet-cluster', () =>
   import('../test/leafletStub').then((module) => ({ default: module.MarkerClusterGroup })),
 );
 
-const renderMap = (overrides: Partial<React.ComponentProps<typeof Map>> = {}) => {
+const renderMap = (overrides: Partial<React.ComponentProps<typeof PubMap>> = {}) => {
   const props = {
     locations: samplePubs,
     visitedLocationIds: new Set<number>(),
@@ -30,16 +30,16 @@ const renderMap = (overrides: Partial<React.ComponentProps<typeof Map>> = {}) =>
     ...overrides,
   };
   render(
-    <Map {...props}>
+    <PubMap {...props}>
       <div>overlay</div>
-    </Map>,
+    </PubMap>,
   );
   return props;
 };
 
 beforeEach(() => resetFakeMap());
 
-describe('Map', () => {
+describe('PubMap', () => {
   it('shows OpenStreetMap tiles, the pubs, the key and anything laid over it', () => {
     renderMap();
     expect(screen.getByTestId('tiles').dataset.url).toContain('tile.openstreetmap.org');
