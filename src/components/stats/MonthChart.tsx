@@ -2,13 +2,17 @@ import { useState } from 'react';
 import type { MonthCount } from '../../stats';
 import { plural } from '../../utils';
 
+type MonthChartProps = {
+  months: MonthCount[];
+};
+
 /**
  * Visits per month as a column chart. One series, so one colour and no
  * legend; the busiest month is labelled, and every month shows its numbers
- * on hover or keyboard focus. A table gives the same numbers to screen
- * readers.
+ * on hover or keyboard focus. Each column is an image named with its
+ * numbers, so screen readers get them as they step through.
  */
-export const MonthChart = ({ months }: { months: MonthCount[] }): React.JSX.Element => {
+export const MonthChart = ({ months }: MonthChartProps): React.JSX.Element => {
   const [active, setActive] = useState<number | null>(null);
   const most = Math.max(0, ...months.map((month) => month.visits));
   const peak = most > 0 ? months.findIndex((month) => month.visits === most) : -1;
@@ -18,14 +22,17 @@ export const MonthChart = ({ months }: { months: MonthCount[] }): React.JSX.Elem
   return (
     <figure className="month-chart">
       <figcaption className="month-chart-title">Visits per month</figcaption>
+      {/* Hidden from screen readers, which hear each column's name instead */}
       <div className="month-chart-tooltip" aria-hidden="true">
         {active !== null ? describe(months[active]) : ' '}
       </div>
-      <div className="month-chart-plot" aria-hidden="true">
+      <div className="month-chart-plot">
         {months.map((month, index) => (
           <div
             key={month.key}
             className={`month-chart-column ${active === index ? 'is-active' : ''}`}
+            role="img"
+            aria-label={describe(month)}
             tabIndex={0}
             onMouseEnter={() => setActive(index)}
             onMouseLeave={() => setActive(null)}
@@ -41,27 +48,6 @@ export const MonthChart = ({ months }: { months: MonthCount[] }): React.JSX.Elem
           </div>
         ))}
       </div>
-      <table className="visually-hidden">
-        <caption>Visits per month</caption>
-        <thead>
-          <tr>
-            <th scope="col">Month</th>
-            <th scope="col">Visits</th>
-            <th scope="col">New pubs</th>
-          </tr>
-        </thead>
-        <tbody>
-          {months.map((month) => (
-            <tr key={month.key}>
-              <th scope="row">
-                {month.label} {month.year}
-              </th>
-              <td>{month.visits}</td>
-              <td>{month.newPubs}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </figure>
   );
 };

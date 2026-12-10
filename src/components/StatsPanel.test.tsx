@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StatsPanel } from './StatsPanel';
 import { MonthChart } from './stats/MonthChart';
@@ -124,22 +124,24 @@ describe('MonthChart', () => {
     expect(container.querySelector('.month-chart-peak')).toHaveTextContent('3');
   });
 
-  it('gives the numbers to screen readers as a table', () => {
+  it("gives each month's numbers to screen readers, in its column", () => {
     render(<MonthChart months={months} />);
-    const table = screen.getByRole('table', { name: 'Visits per month' });
-    expect(within(table).getByRole('row', { name: 'Nov 2026 3 2' })).toBeInTheDocument();
+    const columns = screen.getAllByRole('img');
+    expect(columns).toHaveLength(12);
+    expect(columns[11]).toHaveAccessibleName('Nov 2026: 3 visits, 2 new pubs');
   });
 
-  it("shows a month's numbers on hover or focus", () => {
+  it("shows a month's numbers on hover or keyboard focus", async () => {
     const { container } = render(<MonthChart months={months} />);
-    const columns = container.querySelectorAll('.month-chart-column');
-    fireEvent.mouseEnter(columns[11]);
-    expect(container.querySelector('.month-chart-tooltip')).toHaveTextContent('Nov 2026: 3 visits, 2 new pubs');
-    fireEvent.mouseLeave(columns[11]);
-    fireEvent.focus(columns[0]);
-    expect(container.querySelector('.month-chart-tooltip')).toHaveTextContent('Dec 2025: 1 visit, 1 new pub');
-    fireEvent.blur(columns[0]);
-    expect(container.querySelector('.month-chart-tooltip')?.textContent?.trim()).toBe('');
+    const tooltip = container.querySelector('.month-chart-tooltip');
+    await userEvent.hover(screen.getByRole('img', { name: /^Nov 2026/ }));
+    expect(tooltip).toHaveTextContent('Nov 2026: 3 visits, 2 new pubs');
+    await userEvent.unhover(screen.getByRole('img', { name: /^Nov 2026/ }));
+    await userEvent.tab();
+    expect(screen.getByRole('img', { name: /^Dec 2025/ })).toHaveFocus();
+    expect(tooltip).toHaveTextContent('Dec 2025: 1 visit, 1 new pub');
+    await userEvent.tab({ shift: true });
+    expect(tooltip?.textContent?.trim()).toBe('');
   });
 
   it('copes with a year of no visits', () => {
