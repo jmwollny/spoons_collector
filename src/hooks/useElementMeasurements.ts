@@ -8,7 +8,10 @@ export const useContentWidth = (ref: RefObject<HTMLElement | null>): number => {
     if (!element) return;
     const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
     observer.observe(element);
-    setWidth(element.clientWidth);
+    // The same measure the observer gives: inside the padding. clientWidth
+    // includes it, so the first layout would differ from the next.
+    const style = getComputedStyle(element);
+    setWidth(element.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0));
     return (): void => observer.disconnect();
   }, [ref]);
   return width;

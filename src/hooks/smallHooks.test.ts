@@ -99,6 +99,14 @@ describe('element measurements', () => {
     expect(renderHook(() => usePageOffset(ref)).result.current).toBe(150);
   });
 
+  it('measures the width inside any padding, as the later updates do', () => {
+    const element = document.createElement('div');
+    Object.defineProperty(element, 'clientWidth', { value: 480 });
+    element.style.paddingLeft = '16px';
+    element.style.paddingRight = '24px';
+    expect(renderHook(() => useContentWidth({ current: element })).result.current).toBe(440);
+  });
+
   it('copes with no element', () => {
     const ref = { current: null };
     expect(renderHook(() => useContentWidth(ref)).result.current).toBe(0);
