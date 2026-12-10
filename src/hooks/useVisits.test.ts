@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { Preferences } from '@capacitor/preferences';
 import { useVisits } from './useVisits';
 import { makeVisit, samplePubs } from '../test/fixtures';
@@ -10,10 +10,13 @@ vi.mock('../photos', () => ({ deletePhoto: vi.fn() }));
 
 const copyKey = 'visits-v2';
 
-// Saving the second copy finishes in the background, so let it land, then
-// clear it, or it would leak into the next test
+// A mounted useVisits keeps saving the second copy in the background (once
+// it has read the copy, it saves again), and a save landing after the clear
+// would leak this test's visits into the next one. So unmount first, so no
+// more saves start, then clear: Preferences runs calls in the order they're
+// made, so any save already started lands before the clear.
 afterEach(async () => {
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  cleanup();
   await Preferences.clear();
 });
 
