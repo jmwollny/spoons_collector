@@ -36,8 +36,9 @@ const STATUS_MS = 6000;
  * otherwise live only on this browser or phone.
  */
 export const AppMenu = (props: AppMenuProps): React.JSX.Element => {
-  const { visits, crawl, backup } = props;
+  // The backup and restore options pass straight through to the hook
   const restore = useBackupRestore(props);
+  const { visits, crawl, backup, isLiveLocationOn, onToggleLiveLocation } = props;
   const [isOpen, setIsOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -91,14 +92,14 @@ export const AppMenu = (props: AppMenuProps): React.JSX.Element => {
           <button
             type="button"
             role="switch"
-            className={`app-menu-switch ${props.isLiveLocationOn ? 'is-on' : ''}`}
-            aria-checked={props.isLiveLocationOn}
-            onClick={props.onToggleLiveLocation}
+            className={`app-menu-switch ${isLiveLocationOn ? 'is-on' : ''}`}
+            aria-checked={isLiveLocationOn}
+            onClick={onToggleLiveLocation}
           >
             <span>
               <Emoji symbol="📍" /> Live location
             </span>
-            <span className="app-menu-switch-state">{props.isLiveLocationOn ? 'On' : 'Off'}</span>
+            <span className="app-menu-switch-state">{isLiveLocationOn ? 'On' : 'Off'}</span>
           </button>
           <p className="app-menu-hint">Spots when you're at a Wetherspoon, while the app is open.</p>
           <hr className="app-menu-divider" />

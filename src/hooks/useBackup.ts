@@ -71,10 +71,11 @@ export const useBackup = (
   const [includePhotos, setIncludePhotos] = useState(() => read(includePhotosKey) !== 'off');
   const [unreadablePhotos, setUnreadablePhotos] = useState(0);
 
-  const toggleIncludePhotos = (): void => {
-    write(includePhotosKey, includePhotos ? 'off' : 'on');
-    setIncludePhotos(!includePhotos);
-  };
+  const toggleIncludePhotos = (): void =>
+    setIncludePhotos((included) => {
+      write(includePhotosKey, included ? 'off' : 'on');
+      return !included;
+    });
 
   const backUp = async (): Promise<BackupResult> => {
     const { photos, unreadable } = includePhotos ? await collectPhotos(visits) : { photos: {}, unreadable: 0 };
