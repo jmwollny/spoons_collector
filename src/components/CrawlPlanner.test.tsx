@@ -20,8 +20,8 @@ const renderPlanner = (overrides: Partial<React.ComponentProps<typeof CrawlPlann
     onClose: vi.fn(),
     ...overrides,
   };
-  render(<CrawlPlanner {...props} />);
-  return props;
+  const { unmount } = render(<CrawlPlanner {...props} />);
+  return { ...props, unmount };
 };
 
 const plan = () => userEvent.click(screen.getByRole('button', { name: 'Plan my crawl' }));
@@ -134,6 +134,19 @@ describe('CrawlPlanner', () => {
     expect(screen.getByRole('button', { name: 'Planning…' })).toBeDisabled();
     finish({ lat: 53.96, lon: -1.08 });
     expect(await screen.findByRole('button', { name: 'Plan my crawl' })).toBeEnabled();
+  });
+
+  it("doesn't start a crawl if closed while finding the user", async () => {
+    let finish: (position: { lat: number; lon: number }) => void = () => {};
+    vi.mocked(getCurrentLocation).mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    const props = renderPlanner();
+    await userEvent.click(screen.getByRole('radio', { name: 'My location' }));
+    await plan();
+    // Closed (Escape, Back or ✕) before the location comes back
+    props.unmount();
+    finish({ lat: 53.96, lon: -1.08 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(props.onPlan).not.toHaveBeenCalled();
   });
 
   it('notes driving, and replacing a crawl under way', async () => {

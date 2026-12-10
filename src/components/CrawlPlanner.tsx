@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PubLocation } from '../types';
 import { planCrawl, type Crawl, type CrawlStart } from '../crawl';
 import { getCurrentLocation } from '../location';
@@ -49,6 +49,15 @@ export const CrawlPlanner = ({
     followStreets: true,
   });
   const [planning, setPlanning] = useState(false);
+  // Whether the planner is still open, as finding the user's location can
+  // outlast it
+  const isOpen = useRef(true);
+  useEffect(() => {
+    isOpen.current = true;
+    return (): void => {
+      isOpen.current = false;
+    };
+  }, []);
   const [error, setError] = useState<string | null>(null);
 
   // Every town with a Wetherspoon, for the town box's suggestions
@@ -70,6 +79,8 @@ export const CrawlPlanner = ({
     setError(null);
     try {
       const start = await resolveStart();
+      // Closed while finding the user: they've backed out, so plan nothing
+      if (!isOpen.current) return;
       onPlan(
         planCrawl(
           {
