@@ -109,7 +109,7 @@ export function Map({
 
         {/* Always mounted, so a dismissed message stays dismissed when the map
             shrinks and expands again; only shown while it fills the screen */}
-        <MapToast message={expanded ? locationError : null} />
+        <MapToast message={locationError} visible={expanded} />
 
         {children}
       </div>

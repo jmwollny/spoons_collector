@@ -48,19 +48,38 @@ describe('MapLegend', () => {
 
 describe('MapToast', () => {
   it('shows a message until dismissed', async () => {
-    const { rerender } = render(<MapToast message="Location access is blocked." />);
+    const { rerender } = render(<MapToast message="Location access is blocked." visible />);
     expect(screen.getByRole('alert')).toHaveTextContent('Location access is blocked.');
     await userEvent.click(screen.getByRole('button', { name: 'Dismiss location message' }));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     // The same message stays dismissed; a new one shows
-    rerender(<MapToast message="Location access is blocked." />);
+    rerender(<MapToast message="Location access is blocked." visible />);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    rerender(<MapToast message="Finding your location took too long." />);
+    rerender(<MapToast message="Finding your location took too long." visible />);
     expect(screen.getByRole('alert')).toHaveTextContent('took too long');
   });
 
-  it('shows nothing without a message', () => {
-    render(<MapToast message={null} />);
+  it('shows the same message again after a new attempt fails the same way', async () => {
+    const { rerender } = render(<MapToast message="Location access is blocked." visible />);
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss location message' }));
+    // Trying again clears the message, then it comes back
+    rerender(<MapToast message={null} visible />);
+    rerender(<MapToast message="Location access is blocked." visible />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Location access is blocked.');
+  });
+
+  it('keeps a dismissed message dismissed while hidden and shown again', async () => {
+    const { rerender } = render(<MapToast message="Location access is blocked." visible />);
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss location message' }));
+    rerender(<MapToast message="Location access is blocked." visible={false} />);
+    rerender(<MapToast message="Location access is blocked." visible />);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('shows nothing without a message, or while hidden', () => {
+    const { rerender } = render(<MapToast message={null} visible />);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    rerender(<MapToast message="Location access is blocked." visible={false} />);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
