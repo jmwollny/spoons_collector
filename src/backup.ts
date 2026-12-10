@@ -5,6 +5,7 @@ import type { VisitEntry } from './types';
 import type { Crawl } from './crawl';
 import { readPhotoBase64 } from './photos';
 import { sanitiseCrawlHistory, type CompletedCrawl } from './crawlScore';
+import { downloadFile, isCancel } from './files';
 
 // Identifies a backup file made by this app, and its format version.
 // Version 2 added the crawl under way; version 3, visits' drinks, company
@@ -211,7 +212,7 @@ export const exportBackup = async (
         dialogTitle: 'Save your visits backup',
       });
     } catch (error) {
-      if (error instanceof Error && /cancel/i.test(error.message)) {
+      if (isCancel(error)) {
         return false;
       }
       throw error;
@@ -219,13 +220,6 @@ export const exportBackup = async (
     return true;
   }
 
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  downloadFile(new Blob([text], { type: 'application/json' }), fileName);
   return true;
 };

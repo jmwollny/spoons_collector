@@ -35,7 +35,13 @@ describe('exportBackup in a browser', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('downloads a dated file with the visits and crawl', async () => {
+    vi.useFakeTimers();
     await expect(exportBackup(visits, makeCrawl(), '2026-11-15')).resolves.toBe(true);
+    // The file's address is let go of a little later, not before the
+    // download has started
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+    vi.runAllTimers();
+    vi.useRealTimers();
     expect(saved?.name).toBe('spoons-collector-backup-2026-11-15.json');
     const contents = JSON.parse(await saved!.text);
     expect(contents).toMatchObject({ app: 'spoons_collector', version: 4, visits, crawl: { id: 'crawl-1' }, crawlHistory: [], photos: {} });
@@ -67,6 +73,11 @@ describe('exportBackup in the Android app', () => {
   it('passes on other failures', async () => {
     vi.mocked(Share.share).mockRejectedValue(new Error('No apps to share with'));
     await expect(exportBackup(visits, null, '2026-11-15')).rejects.toThrow('No apps to share with');
+  });
+
+  it('treats an aborted share as closed, like other sharing', async () => {
+    vi.mocked(Share.share).mockRejectedValue(new DOMException('The share was aborted', 'AbortError'));
+    await expect(exportBackup(visits, null, '2026-11-15')).resolves.toBe(false);
   });
 });
 

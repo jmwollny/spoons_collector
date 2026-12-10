@@ -73,9 +73,15 @@ describe('shareFile', () => {
       vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
         downloaded = this.download;
       });
+      vi.useFakeTimers();
       expect(await shareFile(image, 'card.png', 'My card')).toBe('downloaded');
       expect(downloaded).toBe('card.png');
+      // Not straight away: some browsers start the download after click()
+      // returns, and fail if the address has gone
+      expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+      vi.runAllTimers();
       expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:card');
+      vi.useRealTimers();
     });
   });
 });

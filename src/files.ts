@@ -19,7 +19,8 @@ export const base64ToBlob = (base64: string, type: string): Blob => {
   return new Blob([array], { type });
 };
 
-const isCancel = (error: unknown): boolean =>
+/** Whether a share failed because the user closed the share sheet */
+export const isCancel = (error: unknown): boolean =>
   (error instanceof Error && /cancel|abort/i.test(error.message)) ||
   (error instanceof DOMException && error.name === 'AbortError');
 
@@ -53,6 +54,16 @@ export const shareFile = async (
     throw error;
   }
 
+  downloadFile(blob, fileName);
+  return 'downloaded';
+};
+
+// How long a download's address is kept: long enough for the browser to
+// start the download, which some (Safari, older Firefox) do after click()
+const DOWNLOAD_URL_LIFETIME_MS = 30_000;
+
+/** Downloads a file in a browser */
+export const downloadFile = (blob: Blob, fileName: string): void => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -60,8 +71,7 @@ export const shareFile = async (
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
-  return 'downloaded';
+  window.setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_URL_LIFETIME_MS);
 };
 
 /**
