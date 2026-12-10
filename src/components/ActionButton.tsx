@@ -14,7 +14,7 @@ export const ActionButton = ({
   type = 'button',
   disabled = false,
   onClick,
-}: ActionButtonProps) => {
+}: ActionButtonProps): React.JSX.Element => {
   return (
     <button
       type={type}

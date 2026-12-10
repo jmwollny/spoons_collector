@@ -3,23 +3,23 @@ import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
 /** A Blob's contents as base64, without the data: URL prefix */
-export const blobToBase64 = (blob: Blob) =>
+export const blobToBase64 = (blob: Blob): Promise<string> =>
   new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '');
-    reader.onerror = () => reject(reader.error);
+    reader.onload = (): void => resolve(String(reader.result).split(',')[1] ?? '');
+    reader.onerror = (): void => reject(reader.error);
     reader.readAsDataURL(blob);
   });
 
 /** base64 (without a data: URL prefix) back into a Blob */
-export const base64ToBlob = (base64: string, type: string) => {
+export const base64ToBlob = (base64: string, type: string): Blob => {
   const bytes = atob(base64);
   const array = new Uint8Array(bytes.length);
   for (let index = 0; index < bytes.length; index++) array[index] = bytes.charCodeAt(index);
   return new Blob([array], { type });
 };
 
-const isCancel = (error: unknown) =>
+const isCancel = (error: unknown): boolean =>
   (error instanceof Error && /cancel|abort/i.test(error.message)) ||
   (error instanceof DOMException && error.name === 'AbortError');
 

@@ -19,15 +19,21 @@ const readView = (): AppView => {
   }
 };
 
+export type UseAppViewResult = {
+  isTabbed: boolean;
+  view: AppView;
+  choose: (next: AppView) => void;
+};
+
 /**
  * Which view a phone shows: the map, the cards or the stats. The user's
  * choice is remembered for next time. On wider screens every view shows at
  * once, so isTabbed is false and the view doesn't matter.
  */
-export const useAppView = () => {
+export const useAppView = (): UseAppViewResult => {
   const isTabbed = useMediaQuery(PHONE_QUERY);
   const [view, setView] = useState<AppView>(readView);
-  const choose = (next: AppView) => {
+  const choose = (next: AppView): void => {
     setView(next);
     try {
       window.localStorage.setItem(VIEW_KEY, next);

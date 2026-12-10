@@ -9,7 +9,7 @@ type UserLocationLayerProps = {
 };
 
 /** The blue "you are here" dot, with a circle showing how accurate it is */
-export const UserLocationLayer = ({ userPosition, livePosition }: UserLocationLayerProps) => {
+export const UserLocationLayer = ({ userPosition, livePosition }: UserLocationLayerProps): React.JSX.Element => {
   const dot = livePosition ?? userPosition;
   return (
     <>

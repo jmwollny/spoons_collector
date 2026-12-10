@@ -12,7 +12,7 @@ type ArrivalBannerProps = {
 };
 
 /** Pops up when live location finds the user at a Wetherspoon */
-export const ArrivalBanner = ({ pub, crawlStop, onShow, onCheckIn, onDismiss }: ArrivalBannerProps) => (
+export const ArrivalBanner = ({ pub, crawlStop, onShow, onCheckIn, onDismiss }: ArrivalBannerProps): React.JSX.Element => (
   <div className="arrival-banner" role="status">
     <button type="button" className="arrival-banner-text" onClick={onShow}>
       <span className="arrival-banner-pin" aria-hidden="true">

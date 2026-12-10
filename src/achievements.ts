@@ -61,7 +61,7 @@ export const getAchievements = (
   ];
 };
 
-export const isUnlocked = (achievement: Achievement) =>
+export const isUnlocked = (achievement: Achievement): boolean =>
   achievement.progress >= achievement.target;
 
 /** Titles of the achievements the user has unlocked */
@@ -70,7 +70,7 @@ export const unlockedTitles = (
   visitedLocationIds: Set<number>,
   indexedVisits: Record<number, VisitEntry[]>,
   crawls: CompletedCrawl[] = [],
-) =>
+): string[] =>
   getAchievements(locations, visitedLocationIds, indexedVisits, crawls)
     .filter(isUnlocked)
     .map((achievement) => achievement.title);

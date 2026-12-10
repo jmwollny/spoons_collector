@@ -23,9 +23,9 @@ export const CrawlStartChoice = ({
   town,
   onTownChange,
   towns,
-}: CrawlStartChoiceProps) => {
+}: CrawlStartChoiceProps): React.JSX.Element => {
   const townListId = useId();
-  const choice = (kind: StartKind, label: React.ReactNode) => (
+  const choice = (kind: StartKind, label: React.ReactNode): React.JSX.Element => (
     <label className="crawl-choice">
       <input
         type="radio"

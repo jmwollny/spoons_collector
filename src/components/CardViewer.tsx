@@ -44,7 +44,7 @@ export const CardViewer = ({
   onShowOnMap,
   onClose,
   trail,
-}: CardViewerProps) => {
+}: CardViewerProps): React.JSX.Element => {
   const [flipped, setFlipped] = useState(false);
   const photoUrl = usePubPhotoUrl(pub);
 
@@ -59,7 +59,7 @@ export const CardViewer = ({
     { horizontalPx: 60, verticalPx: 90, ignoreVerticalWithin: '.card-back-text' },
   );
 
-  const toggleFlip = () => setFlipped((current) => !current);
+  const toggleFlip = (): void => setFlipped((current) => !current);
 
   return (
     <div className="card-viewer-backdrop" onClick={onClose} {...touchHandlers}>

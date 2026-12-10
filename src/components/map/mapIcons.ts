@@ -10,7 +10,7 @@ export const UNGROUPED_FROM_ZOOM = 10;
 // selected, rather than a new icon for each of 800 markers on every render
 const markerIcons = new Map<string, L.DivIcon>();
 
-export const getMarkerIcon = (rarity: string, isVisited: boolean, isSelected: boolean) => {
+export const getMarkerIcon = (rarity: string, isVisited: boolean, isSelected: boolean): L.DivIcon => {
   const key = `${rarity}|${isVisited}|${isSelected}`;
   let icon = markerIcons.get(key);
   if (!icon) {
@@ -32,9 +32,9 @@ export const getMarkerIcon = (rarity: string, isVisited: boolean, isSelected: bo
 };
 
 /** A group of pubs shown as one bubble with a count, bigger for more pubs */
-export const clusterIconSize = (count: number) => (count < 10 ? 30 : count < 50 ? 36 : 44);
+export const clusterIconSize = (count: number): 30 | 36 | 44 => (count < 10 ? 30 : count < 50 ? 36 : 44);
 
-export const createClusterIcon = (cluster: L.MarkerCluster) => {
+export const createClusterIcon = (cluster: L.MarkerCluster): L.DivIcon => {
   const count = cluster.getChildCount();
   const size = clusterIconSize(count);
   return L.divIcon({
@@ -47,7 +47,7 @@ export const createClusterIcon = (cluster: L.MarkerCluster) => {
 // Numbered crawl markers, shared like the pub markers
 const crawlIcons = new Map<string, L.DivIcon>();
 
-export const getCrawlIcon = (label: string, kind: 'stop' | 'done' | 'start') => {
+export const getCrawlIcon = (label: string, kind: 'stop' | 'done' | 'start'): L.DivIcon => {
   const key = `${kind}|${label}`;
   let icon = crawlIcons.get(key);
   if (!icon) {

@@ -41,7 +41,7 @@ import { PubFilters } from './components/PubFilters';
 import { TabBar } from './components/TabBar';
 import { useAppView } from './hooks/useAppView';
 
-function App({ data }: { data: PubData }) {
+function App({ data }: { data: PubData }): React.JSX.Element {
   const { locations, pubsById, regions, initialMapBounds } = data;
   const today = todayDate();
 
@@ -68,7 +68,7 @@ function App({ data }: { data: PubData }) {
   // shown above the map can change at the same moment (e.g. starting a
   // crawl hides the backup reminder), which would leave the scroll short
   // or overshooting.
-  const scrollToMap = (block: ScrollLogicalPosition = 'start') => {
+  const scrollToMap = (block: ScrollLogicalPosition = 'start'): void => {
     if (appView.isTabbed) appView.choose('map');
     if (!mapExpanded.isExpanded) {
       requestAnimationFrame(() => mapRef.current?.scrollIntoView({ behavior: 'smooth', block }));
@@ -99,7 +99,7 @@ function App({ data }: { data: PubData }) {
     () => unlockedTitles(locations, visitedLocationIds, indexedVisits, historyWithCurrent),
     [locations, visitedLocationIds, indexedVisits, historyWithCurrent],
   );
-  const startCrawl = (planned: Crawl) =>
+  const startCrawl = (planned: Crawl): void =>
     crawl.start(planned, unlockedTitles(locations, visitedLocationIds, indexedVisits, crawl.history));
 
   // A crawl shared by a friend, arriving through a link
@@ -146,19 +146,19 @@ function App({ data }: { data: PubData }) {
   const appUpdate = useAppUpdate(today);
 
   // ---- Actions ----
-  const openCard = (pubId: number) => {
+  const openCard = (pubId: number): void => {
     select(pubId);
     setIsCardViewerOpen(true);
   };
   const closeCardViewer = useCallback(() => setIsCardViewerOpen(false), []);
 
   // Selects a pub anywhere, then opens the Add visit form for it
-  const checkInAt = (pubId: number) => {
+  const checkInAt = (pubId: number): void => {
     selectAnyPub(pubId);
     editor.openAdd();
   };
 
-  const handleDeleteVisit = () => {
+  const handleDeleteVisit = (): void => {
     if (!visitPendingDelete) return;
     const remaining = (indexedVisits[visitPendingDelete.locationId]?.length ?? 1) - 1;
     visitsApi.deleteVisit(visitPendingDelete.id);
@@ -171,7 +171,7 @@ function App({ data }: { data: PubData }) {
   const { isCrawlMode } = crawl;
   // Crawl mode shows only the map and the crawl, so has no tabs
   const isTabbed = appView.isTabbed && !isCrawlMode;
-  const showsView = (view: typeof appView.view) => !isTabbed || appView.view === view;
+  const showsView = (view: typeof appView.view): boolean => !isTabbed || appView.view === view;
 
   return (
     <div

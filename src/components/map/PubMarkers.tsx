@@ -22,7 +22,7 @@ type PubMarkersProps = {
  * A marker for each pub, coloured by rarity, grouped into numbered bubbles
  * when zoomed out
  */
-export const PubMarkers = ({ pubs, visitedIds, selectedId, onSelect }: PubMarkersProps) => (
+export const PubMarkers = ({ pubs, visitedIds, selectedId, onSelect }: PubMarkersProps): React.JSX.Element => (
   <MarkerClusterGroup
     chunkedLoading
     showCoverageOnHover={false}

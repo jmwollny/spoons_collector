@@ -13,7 +13,7 @@ type TabBarProps = {
 };
 
 /** The bar along the bottom of a phone's screen, switching between views */
-export const TabBar = ({ view, onChange }: TabBarProps) => (
+export const TabBar = ({ view, onChange }: TabBarProps): React.JSX.Element => (
   <nav className="tab-bar" aria-label="Views">
     {TABS.map((tab) => (
       <button

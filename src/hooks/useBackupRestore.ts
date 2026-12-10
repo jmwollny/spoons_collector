@@ -53,6 +53,16 @@ type BackupRestoreOptions = {
   onCrawlHistoryRestore?: (crawls: CompletedCrawl[]) => void;
 };
 
+export type UseBackupRestoreResult = {
+  status: BackupStatus;
+  pendingRestore: PendingRestore | null;
+  backUp: () => Promise<void>;
+  readFile: (file: File) => Promise<void>;
+  confirmRestore: () => Promise<void>;
+  cancelRestore: () => void;
+  clearStatus: () => void;
+};
+
 /** Backing up to a file and restoring from one, with messages for the user */
 export const useBackupRestore = ({
   visits,
@@ -63,11 +73,11 @@ export const useBackupRestore = ({
   backup,
   crawlHistory = [],
   onCrawlHistoryRestore,
-}: BackupRestoreOptions) => {
+}: BackupRestoreOptions): UseBackupRestoreResult => {
   const [status, setStatus] = useState<BackupStatus>(null);
   const [pendingRestore, setPendingRestore] = useState<PendingRestore | null>(null);
 
-  const backUp = async () => {
+  const backUp = async (): Promise<void> => {
     setStatus(null);
     try {
       if (!(await backup.backUp())) {
@@ -88,7 +98,7 @@ export const useBackupRestore = ({
   };
 
   /** Reads a backup file and, if it has anything new, asks to restore it */
-  const readFile = async (file: File) => {
+  const readFile = async (file: File): Promise<void> => {
     setStatus(null);
     try {
       const restored = parseBackup(await file.text());
@@ -120,7 +130,7 @@ export const useBackupRestore = ({
     }
   };
 
-  const confirmRestore = async () => {
+  const confirmRestore = async (): Promise<void> => {
     if (!pendingRestore) return;
     setPendingRestore(null);
     // Photos first, so the visits find them when they're shown
@@ -160,7 +170,7 @@ export const useBackupRestore = ({
     backUp,
     readFile,
     confirmRestore,
-    cancelRestore: () => setPendingRestore(null),
-    clearStatus: () => setStatus(null),
+    cancelRestore: (): void => setPendingRestore(null),
+    clearStatus: (): void => setStatus(null),
   };
 };

@@ -7,7 +7,7 @@ const DAY_MS = 86_400_000;
 const RARITY_RANK: Record<string, number> = { Common: 1, Uncommon: 2, Rare: 3, Epic: 4, Legendary: 5 };
 
 /** Each pub's first ever visit date, YYYY-MM-DD */
-const firstVisits = (visits: VisitEntry[]) => {
+const firstVisits = (visits: VisitEntry[]): Map<number, string> => {
   const first = new Map<number, string>();
   for (const visit of visits) {
     const seen = first.get(visit.locationId);
@@ -45,8 +45,13 @@ export const monthlyVisits = (visits: VisitEntry[], today: string, months = 12):
   });
 };
 
+export type BestYearResult = {
+  year: number;
+  pubs: number;
+};
+
 /** The year the user visited the most different pubs (the later, on a tie) */
-export const bestYear = (visits: VisitEntry[]) => {
+export const bestYear = (visits: VisitEntry[]): BestYearResult | null => {
   const pubsByYear = new Map<number, Set<number>>();
   for (const visit of visits) {
     const year = Number(visit.date.slice(0, 4));
@@ -64,14 +69,19 @@ export const bestYear = (visits: VisitEntry[]) => {
 
 // Weeks run Monday to Sunday. 5 Jan 1970 was a Monday.
 const MONDAY_EPOCH = Date.UTC(1970, 0, 5);
-const weekNumber = (date: string) => Math.floor((Date.parse(`${date}T00:00:00Z`) - MONDAY_EPOCH) / (7 * DAY_MS));
+const weekNumber = (date: string): number => Math.floor((Date.parse(`${date}T00:00:00Z`) - MONDAY_EPOCH) / (7 * DAY_MS));
+
+export type WeeklyStreaksResult = {
+  current: number;
+  longest: number;
+};
 
 /**
  * Weeks in a row with at least one visit. The current streak still counts
  * if the latest visit was last week: it isn't broken until a whole week
  * passes without one.
  */
-export const weeklyStreaks = (visits: VisitEntry[], today: string) => {
+export const weeklyStreaks = (visits: VisitEntry[], today: string): WeeklyStreaksResult => {
   const weeks = [...new Set(visits.map((visit) => weekNumber(visit.date)))].sort((a, b) => a - b);
   let longest = 0;
   let run = 0;
@@ -85,8 +95,13 @@ export const weeklyStreaks = (visits: VisitEntry[], today: string) => {
   return { current, longest };
 };
 
+export type FavouritePubResult = {
+  pub: PubLocation;
+  visits: number;
+};
+
 /** The pub visited most (the most recently visited, on a tie) */
-export const favouritePub = (visits: VisitEntry[], pubsById: Map<number, PubLocation>) => {
+export const favouritePub = (visits: VisitEntry[], pubsById: Map<number, PubLocation>): FavouritePubResult | null => {
   const counts = new Map<number, { visits: number; latest: string }>();
   for (const visit of visits) {
     const entry = counts.get(visit.locationId) ?? { visits: 0, latest: '' };
@@ -107,7 +122,7 @@ export const favouritePub = (visits: VisitEntry[], pubsById: Map<number, PubLoca
 };
 
 /** Of the pubs visited, the rarest: furthest from other Wetherspoons */
-export const mostRemotePub = (pubIds: Iterable<number>, pubsById: Map<number, PubLocation>) => {
+export const mostRemotePub = (pubIds: Iterable<number>, pubsById: Map<number, PubLocation>): PubLocation | null => {
   let best: PubLocation | null = null;
   for (const pubId of pubIds) {
     const pub = pubsById.get(pubId);
@@ -123,17 +138,22 @@ export const mostRemotePub = (pubIds: Iterable<number>, pubsById: Map<number, Pu
   return best;
 };
 
-const median = (values: number[]) => {
+const median = (values: number[]): number => {
   const sorted = [...values].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+};
+
+export type FurthestFlungResult = {
+  pub: PubLocation;
+  miles: number;
 };
 
 /**
  * The pub visited furthest from the user's usual patch: the middle of the
  * pubs they've visited (the median, so one far-off trip doesn't move it)
  */
-export const furthestFlung = (visits: VisitEntry[], pubsById: Map<number, PubLocation>) => {
+export const furthestFlung = (visits: VisitEntry[], pubsById: Map<number, PubLocation>): FurthestFlungResult | null => {
   const pubs = [...new Set(visits.map((visit) => visit.locationId))]
     .map((pubId) => pubsById.get(pubId))
     .filter((pub): pub is PubLocation => Boolean(pub));
@@ -148,14 +168,19 @@ export const furthestFlung = (visits: VisitEntry[], pubsById: Map<number, PubLoc
 };
 
 /** Average stars (1 to 3) over the visits that were rated, or null */
-export const averageStars = (visits: VisitEntry[]) => {
+export const averageStars = (visits: VisitEntry[]): number | null => {
   const rated = visits.filter((visit) => visit.rating >= 0);
   if (rated.length === 0) return null;
   return rated.reduce((sum, visit) => sum + visit.rating + 1, 0) / rated.length;
 };
 
+export type FavouriteDrinkResult = {
+  name: string;
+  count: number;
+};
+
 /** The drink named most often, ignoring case, or null */
-export const favouriteDrink = (visits: VisitEntry[]) => {
+export const favouriteDrink = (visits: VisitEntry[]): FavouriteDrinkResult | null => {
   const counts = new Map<string, { name: string; count: number }>();
   for (const visit of visits) {
     const name = visit.drink?.trim();
@@ -172,11 +197,24 @@ export const favouriteDrink = (visits: VisitEntry[]) => {
 };
 
 /** Years with at least one visit, newest first */
-export const yearsWithVisits = (visits: VisitEntry[]) =>
+export const yearsWithVisits = (visits: VisitEntry[]): number[] =>
   [...new Set(visits.map((visit) => Number(visit.date.slice(0, 4))))].sort((a, b) => b - a);
 
+export type YearInSpoonsResult = {
+  year: number;
+  visits: number;
+  pubs: number;
+  newPubs: number;
+  regions: number;
+  favourite: FavouritePubResult | null;
+  bestMonth: { label: string; visits: number } | null;
+  rarest: PubLocation | null;
+  averageStars: number | null;
+  favouriteDrink: FavouriteDrinkResult | null;
+};
+
 /** A year's visits summed up, for the Year in Spoons card */
-export const yearInSpoons = (year: number, visits: VisitEntry[], pubsById: Map<number, PubLocation>) => {
+export const yearInSpoons = (year: number, visits: VisitEntry[], pubsById: Map<number, PubLocation>): YearInSpoonsResult => {
   const inYear = visits.filter((visit) => visit.date.startsWith(`${year}-`));
   const pubIds = new Set(inYear.map((visit) => visit.locationId));
   const first = firstVisits(visits);

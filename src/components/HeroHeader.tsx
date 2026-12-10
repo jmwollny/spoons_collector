@@ -13,7 +13,7 @@ type HeroHeaderProps = {
   children: ReactNode;
 };
 
-const MosaicTile = ({ pub }: { pub: PubLocation }) => {
+const MosaicTile = ({ pub }: { pub: PubLocation }): React.JSX.Element => {
   const photoUrl = usePubPhotoUrl(pub);
   return (
     <span className="hero-tile">{photoUrl && <img src={photoUrl} alt="" loading="lazy" decoding="async" />}</span>
@@ -24,7 +24,7 @@ const MosaicTile = ({ pub }: { pub: PubLocation }) => {
  * The app's title over a mosaic of pub photos: the user's own pubs first,
  * so the header shows their collection.
  */
-export const HeroHeader = ({ visits, locations, pubsById, visitedCount, children }: HeroHeaderProps) => {
+export const HeroHeader = ({ visits, locations, pubsById, visitedCount, children }: HeroHeaderProps): React.JSX.Element => {
   const pubs = useMemo(() => pickHeaderPubs(visits, locations, pubsById), [visits, locations, pubsById]);
 
   return (

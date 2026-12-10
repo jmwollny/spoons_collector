@@ -80,7 +80,7 @@ export const usePubTrail = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, pubsById, current.ids.join(','), current.index]);
 
-  const goNext = () => {
+  const goNext = (): void => {
     if (!next) return;
     const ids =
       current.ids[current.index + 1] === next.pub.id
@@ -90,7 +90,7 @@ export const usePubTrail = (
     select(next.pub.id);
   };
 
-  const goPrevious = () => {
+  const goPrevious = (): void => {
     if (!previous) return;
     setTrail({ ids: current.ids, index: current.index - 1 });
     select(previous.pub.id);

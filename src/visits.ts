@@ -45,8 +45,13 @@ export const loadVisitsCopy = async (): Promise<VisitEntry[] | null> => {
   return value ? (JSON.parse(value) as VisitEntry[]) : null;
 };
 
-export const saveVisitsCopy = (visits: VisitEntry[]) =>
+export const saveVisitsCopy = (visits: VisitEntry[]): Promise<void> =>
   Preferences.set({ key: preferencesKey, value: JSON.stringify(visits) });
+
+export type ReconcileVisitsResult = {
+  visits: VisitEntry[];
+  addedCount: number;
+};
 
 /**
  * Combines the visits from local storage with the second copy. The two
@@ -54,5 +59,5 @@ export const saveVisitsCopy = (visits: VisitEntry[]) =>
  * copy brings the visits back. A visit in both is kept as local storage
  * has it.
  */
-export const reconcileVisits = (local: VisitEntry[], copy: VisitEntry[] | null) =>
+export const reconcileVisits = (local: VisitEntry[], copy: VisitEntry[] | null): ReconcileVisitsResult =>
   copy ? mergeVisits(local, copy) : { visits: local, addedCount: 0 };

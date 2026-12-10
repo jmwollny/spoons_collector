@@ -9,7 +9,7 @@ type SelectedPubSummaryProps = {
 };
 
 /** One line about the selected pub: its name and latest visit */
-export const SelectedPubSummary = ({ pub, visits }: SelectedPubSummaryProps) => {
+export const SelectedPubSummary = ({ pub, visits }: SelectedPubSummaryProps): React.JSX.Element => {
   const latest = visits[0];
   return (
     // The slot takes the rest of the toolbar's row, whatever the pub's name,

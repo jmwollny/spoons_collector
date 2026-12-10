@@ -13,11 +13,23 @@ export type PubVisitStats = {
   date: string | null;
 };
 
+export type UseVisitsResult = {
+  visits: VisitEntry[];
+  setVisits: React.Dispatch<React.SetStateAction<VisitEntry[]>>;
+  visitedLocationIds: Set<number>;
+  uniqueVisitedCount: number;
+  indexedVisits: Record<number, VisitEntry[]>;
+  statsFor: (pubId: number) => PubVisitStats;
+  addVisit: (visit: VisitEntry) => void;
+  updateVisit: (visitId: string, details: VisitDetails) => void;
+  deleteVisit: (visitId: string) => void;
+};
+
 /**
  * The user's visits: kept in state, saved to local storage and to a second
  * copy (see visits.ts), and indexed for the rest of the app.
  */
-export const useVisits = (locations: PubLocation[]) => {
+export const useVisits = (locations: PubLocation[]): UseVisitsResult => {
   const [visits, setVisits] = useState<VisitEntry[]>(() =>
     loadVisits(locations, window.localStorage),
   );
@@ -76,15 +88,15 @@ export const useVisits = (locations: PubLocation[]) => {
     };
   };
 
-  const addVisit = (visit: VisitEntry) => setVisits((current) => [visit, ...current]);
+  const addVisit = (visit: VisitEntry): void => setVisits((current) => [visit, ...current]);
 
-  const updateVisit = (visitId: string, details: VisitDetails) =>
+  const updateVisit = (visitId: string, details: VisitDetails): void =>
     setVisits((current) =>
       current.map((visit) => (visit.id === visitId ? { ...visit, ...details } : visit)),
     );
 
   /** Deletes a visit, and its photo */
-  const deleteVisit = (visitId: string) => {
+  const deleteVisit = (visitId: string): void => {
     setVisits((current) => current.filter((visit) => visit.id !== visitId));
     void deletePhoto(visitId);
   };

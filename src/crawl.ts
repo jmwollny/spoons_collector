@@ -103,10 +103,10 @@ export const LATE_FROM = 23 * 60;
 
 type Point = { lat: number; lon: number };
 
-const miles = (a: Point, b: Point) => distanceMiles(a.lat, a.lon, b.lat, b.lon);
+const miles = (a: Point, b: Point): number => distanceMiles(a.lat, a.lon, b.lat, b.lon);
 
 /** Minutes to travel a straight-line distance, rounded up to 5 minutes */
-export const travelMinutes = (straightMiles: number, mode: TravelMode) =>
+export const travelMinutes = (straightMiles: number, mode: TravelMode): number =>
   Math.ceil(((straightMiles * ROUTE_FACTOR) / MPH[mode]) * 60 / 5) * 5;
 
 /**
@@ -120,7 +120,7 @@ export const shortestOrder = (start: Point, points: Point[]): number[] => {
   const used = new Array<boolean>(points.length).fill(false);
   const path: number[] = [];
 
-  const visit = (from: Point, length: number) => {
+  const visit = (from: Point, length: number): void => {
     if (length >= bestLength) {
       return;
     }
@@ -144,8 +144,16 @@ export const shortestOrder = (start: Point, points: Point[]): number[] => {
   return best;
 };
 
+type ResolvedStart = {
+  lat: number;
+  lon: number;
+  label: string;
+  // The starting pub, or null when starting from a location or a town
+  pub: PubLocation | null;
+};
+
 /** Where a crawl starts, as a point and a name */
-const resolveStart = (start: CrawlStart, locations: PubLocation[]) => {
+const resolveStart = (start: CrawlStart, locations: PubLocation[]): ResolvedStart => {
   if (start.kind === 'pub') {
     const pub = locations.find((location) => location.id === start.pubId);
     if (!pub) {
@@ -177,7 +185,7 @@ const choosePubs = (
   count: number,
   style: CrawlStyle,
   mode: TravelMode,
-) => {
+): PubLocation[] => {
   const byDistance = candidates
     .map((pub) => ({ pub, miles: miles(from, pub) }))
     .sort((a, b) => a.miles - b.miles);
@@ -284,7 +292,7 @@ export const scheduleStops = (legs: Leg[], startTime: number, stayMinutes: numbe
 };
 
 /** When the crawl sets off; worked out from the first stop for older crawls */
-export const crawlStartTime = (crawl: Crawl) =>
+export const crawlStartTime = (crawl: Crawl): number =>
   crawl.startTime ?? crawl.stops[0].arrive - travelMinutes(crawl.stops[0].legMiles, crawl.mode);
 
 const DAY = 24 * 60;
@@ -294,13 +302,28 @@ const CLOSED_FROM = DAY + 2 * 60;
 const LONG_WALK_MILES = 8;
 const LONG_WALK_LEG_MILES = 3;
 
+export type SummariseCrawlResult = {
+  totalMiles: number;
+  start: number;
+  finish: number;
+  durationMinutes: number;
+  newCount: number;
+  doneIds: Set<number>;
+  doneCount: number;
+  isComplete: boolean;
+  nextPubId: number | undefined;
+  goesLate: boolean;
+  warnings: string[];
+  newAchievements: string[];
+};
+
 /** A crawl's numbers, as the crawl panel shows them */
 export const summariseCrawl = (
   crawl: Crawl,
   indexedVisits: Record<number, VisitEntry[]>,
   // Titles of the achievements unlocked now
   unlockedNow: string[],
-) => {
+): SummariseCrawlResult => {
   const first = crawl.stops[0];
   const last = crawl.stops[crawl.stops.length - 1];
   const finish = last.arrive + crawl.stayMinutes;
@@ -330,10 +353,10 @@ export const summariseCrawl = (
 export type CrawlSummary = ReturnType<typeof summariseCrawl>;
 
 /** Whether a stop is reached late at night, when the pub may be closing */
-export const isLate = (arrive: number) => arrive >= LATE_FROM && arrive < DAY + 6 * 60;
+export const isLate = (arrive: number): boolean => arrive >= LATE_FROM && arrive < DAY + 6 * 60;
 
 /** e.g. 630 → "10:30"; 1500 → "01:00 next day" */
-export const formatArrival = (minutes: number) =>
+export const formatArrival = (minutes: number): string =>
   minutes >= DAY ? `${formatTime(minutes)} next day` : formatTime(minutes);
 
 /** Reasons a crawl may not work as planned, to show the user */
@@ -357,7 +380,7 @@ export const crawlWarnings = (crawl: Crawl): string[] => {
 };
 
 /** e.g. 630 → "10:30". Times past midnight wrap round. */
-export const formatTime = (minutes: number) => {
+export const formatTime = (minutes: number): string => {
   const wrapped = ((minutes % 1440) + 1440) % 1440;
   const hours = String(Math.floor(wrapped / 60)).padStart(2, '0');
   const mins = String(wrapped % 60).padStart(2, '0');
@@ -365,7 +388,7 @@ export const formatTime = (minutes: number) => {
 };
 
 /** e.g. 150 → "2 h 30 min" */
-export const formatDuration = (minutes: number) => {
+export const formatDuration = (minutes: number): string => {
   const hours = Math.floor(minutes / 60);
   const mins = minutes % 60;
   if (hours === 0) return `${mins} min`;
@@ -418,7 +441,7 @@ export const loadCrawl = (locations: PubLocation[]): Crawl | null => {
   }
 };
 
-export const saveCrawl = (crawl: Crawl | null) => {
+export const saveCrawl = (crawl: Crawl | null): void => {
   if (crawl) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(crawl));
   } else {
@@ -431,4 +454,4 @@ export const isStopDone = (
   crawl: Crawl,
   pubId: number,
   indexedVisits: Record<number, VisitEntry[]>,
-) => Boolean(indexedVisits[pubId]?.some((visit) => visit.date >= crawl.date));
+): boolean => Boolean(indexedVisits[pubId]?.some((visit) => visit.date >= crawl.date));

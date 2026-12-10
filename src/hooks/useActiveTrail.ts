@@ -37,14 +37,14 @@ export const useActiveTrail = (
  * ← and → step through pubs, unless the user is typing, a dialog is open,
  * or they're panning the map with the keyboard
  */
-const useArrowKeySteps = (trail: PubTrail) => {
+const useArrowKeySteps = (trail: PubTrail): void => {
   const latest = useRef(trail);
   useEffect(() => {
     latest.current = trail;
   });
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
+    const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const target = event.target as HTMLElement;
@@ -59,6 +59,6 @@ const useArrowKeySteps = (trail: PubTrail) => {
       else latest.current.goPrevious();
     };
     window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
+    return (): void => window.removeEventListener('keydown', onKeyDown, true);
   }, []);
 };

@@ -24,7 +24,7 @@ type SelectedPubBarProps = {
  * - ‹ and ›, or swiping the bar left and right, step to other pubs.
  * - Tapping the bar or the card opens the full-size card.
  */
-export const SelectedPubBar = ({ pub, visitCount, date, trail, onOpen }: SelectedPubBarProps) => {
+export const SelectedPubBar = ({ pub, visitCount, date, trail, onOpen }: SelectedPubBarProps): React.JSX.Element => {
   const [isOpen, setIsOpen] = useState(false);
   const photoUrl = usePubPhotoUrl(pub);
   const { touchHandlers, wasSwipe } = useSwipe(
@@ -38,7 +38,7 @@ export const SelectedPubBar = ({ pub, visitCount, date, trail, onOpen }: Selecte
   );
 
   // A tap opens the full-size card, unless it ended a swipe
-  const openUnlessSwiped = () => {
+  const openUnlessSwiped = (): void => {
     if (!wasSwipe()) onOpen();
   };
 

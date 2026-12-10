@@ -14,7 +14,7 @@ type VisitFormModalProps = {
 };
 
 /** The Add visit / Edit visit form, in a dialog */
-export const VisitFormModal = ({ editor, locations, selectedId, onSelectPub }: VisitFormModalProps) => {
+export const VisitFormModal = ({ editor, locations, selectedId, onSelectPub }: VisitFormModalProps): React.JSX.Element => {
   const savedPhotoUrl = usePhotoUrl(editor.editingVisit?.id ?? null, editor.editingVisit?.hasPhoto);
   return (
     <Modal title={editor.isEditing ? 'Edit visit' : 'Add visit'} onClose={editor.close}>

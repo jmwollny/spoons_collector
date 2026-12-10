@@ -6,7 +6,7 @@ type UpdateNoticeProps = {
 };
 
 /** Says a newer version of the app is out, with a link to get it */
-export const UpdateNotice = ({ update, onDismiss }: UpdateNoticeProps) => (
+export const UpdateNotice = ({ update, onDismiss }: UpdateNoticeProps): React.JSX.Element => (
   <div className="backup-reminder update-notice" role="status">
     <p>
       <span aria-hidden="true">🎉 </span>

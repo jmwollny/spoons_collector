@@ -33,7 +33,7 @@ export const PubFilters = ({
   onNearMe,
   locating,
   locationError,
-}: PubFiltersProps) => (
+}: PubFiltersProps): React.JSX.Element => (
   <section className="card pub-filters" aria-label="Choose pubs">
     <div className="collection-toolbar">
       <div className="collection-search-row">

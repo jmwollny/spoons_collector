@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PubLocation } from '../types';
 import type { Crawl } from '../crawl';
-import { useArrival, useLiveLocation } from '../liveLocation';
+import { useArrival, useLiveLocation, type LivePosition } from '../liveLocation';
 
 // Whether live location was left on, remembered between visits
 const settingKey = 'spoons-collector-live-location';
-const readSetting = () => {
+const readSetting = (): boolean => {
   try {
     return window.localStorage.getItem(settingKey) === 'on';
   } catch {
@@ -23,6 +23,16 @@ type LiveArrivalOptions = {
   selectAnyPub: (pubId: number) => void;
 };
 
+export type UseLiveArrivalResult = {
+  isOn: boolean;
+  toggle: () => void;
+  position: LivePosition | null;
+  error: string | null;
+  bannerPub: PubLocation | undefined;
+  crawlStop: { number: number; of: number } | undefined;
+  dismiss: (pubId: number) => void;
+};
+
 /**
  * Live location: follows the user while it's on, and notices when they're
  * at a Wetherspoon, offering to check in with a banner.
@@ -35,7 +45,7 @@ export const useLiveArrival = ({
   isCrawlMode,
   isCheckedInToday,
   selectAnyPub,
-}: LiveArrivalOptions) => {
+}: LiveArrivalOptions): UseLiveArrivalResult => {
   const [isOn, setIsOn] = useState(readSetting);
   // Pubs whose "You're at" banner the user closed this session
   const [dismissed, setDismissed] = useState<Set<number>>(() => new Set());
@@ -86,13 +96,13 @@ export const useLiveArrival = ({
 
   return {
     isOn,
-    toggle: () => setIsOn((on) => !on),
+    toggle: (): void => setIsOn((on) => !on),
     position: live.position,
     error: live.error,
     bannerPub,
     // When the pub is a stop on the crawl: which one, of how many
     crawlStop:
       crawl && crawlIndex !== -1 ? { number: crawlIndex + 1, of: crawl.stops.length } : undefined,
-    dismiss: (pubId: number) => setDismissed((current) => new Set(current).add(pubId)),
+    dismiss: (pubId: number): void => setDismissed((current) => new Set(current).add(pubId)),
   };
 };

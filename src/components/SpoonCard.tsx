@@ -42,7 +42,7 @@ export type SpoonCardProps = {
 };
 
 /** A pub as a trading card: the front shows its stats, the back its history */
-const SpoonCard = (props: SpoonCardProps) => (
+const SpoonCard = (props: SpoonCardProps): React.JSX.Element => (
   <article
     className={spoonCardClassName(props)}
     data-region={props.region.toLowerCase()}

@@ -13,7 +13,7 @@ type VisitHistoryItemProps = {
 };
 
 /** One visit: date, rating, drink, company, notes and photo */
-export const VisitHistoryItem = ({ visit, pubName, onEdit, onDelete }: VisitHistoryItemProps) => {
+export const VisitHistoryItem = ({ visit, pubName, onEdit, onDelete }: VisitHistoryItemProps): React.JSX.Element => {
   const photoUrl = usePhotoUrl(visit.id, visit.hasPhoto);
   const [isPhotoOpen, setIsPhotoOpen] = useState(false);
   const date = formatDate(visit.date);

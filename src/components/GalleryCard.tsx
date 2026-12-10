@@ -14,7 +14,7 @@ type GalleryCardProps = {
 };
 
 /** One pub in the list, as a card that opens full size when clicked */
-export const GalleryCard = ({ pub, visits, isSelected, distanceMiles, onOpen }: GalleryCardProps) => {
+export const GalleryCard = ({ pub, visits, isSelected, distanceMiles, onOpen }: GalleryCardProps): React.JSX.Element => {
   const latest = visits[0];
   const photoUrl = usePubPhotoUrl(pub);
   return (

@@ -9,7 +9,7 @@ type PubBarInfoProps = {
 };
 
 /** The pub's photo, name, rarity, town and whether it's been visited */
-export const PubBarInfo = ({ pub, visitCount, date }: PubBarInfoProps) => {
+export const PubBarInfo = ({ pub, visitCount, date }: PubBarInfoProps): React.JSX.Element => {
   const photoUrl = usePubPhotoUrl(pub);
   return (
     <>

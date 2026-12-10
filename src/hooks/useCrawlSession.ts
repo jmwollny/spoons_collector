@@ -24,6 +24,35 @@ type CrawlSessionOptions = {
 
 export type StreetRouteStatus = 'none' | 'loading' | 'done' | 'failed';
 
+export type UseCrawlSessionResult = {
+  crawl: Crawl | null;
+  history: CompletedCrawl[];
+  historyWithCurrent: CompletedCrawl[];
+  restoreHistory: (crawls: CompletedCrawl[]) => void;
+  isCrawlMode: boolean;
+  route: CrawlRoute | null;
+  routeFitKey: number;
+  streetRouteStatus: StreetRouteStatus;
+  doneStopIds: Set<number>;
+  hiddenIds: Set<number>;
+  isDone: (pubId: number) => boolean;
+  isComplete: boolean;
+  isPlannerOpen: boolean;
+  openPlanner: () => void;
+  closePlanner: () => void;
+  start: (planned: Crawl, unlockedAtStart: string[]) => void;
+  isEndPending: boolean;
+  requestEnd: () => void;
+  cancelEnd: () => void;
+  end: () => void;
+  finish: () => void;
+  reveal: (pubId: number) => void;
+  browse: () => void;
+  backToCrawl: () => void;
+  showRoute: () => void;
+  restore: (restored: Crawl) => void;
+};
+
 /**
  * The Spoons crawl under way: planning, crawl mode, the route on the map,
  * treasure-hunt clues, ending and finishing, and the crawls finished
@@ -34,7 +63,7 @@ export const useCrawlSession = ({
   pubsById,
   indexedVisits,
   onEnterCrawl,
-}: CrawlSessionOptions) => {
+}: CrawlSessionOptions): UseCrawlSessionResult => {
   const [crawl, setCrawl] = useState<Crawl | null>(() => loadCrawl(locations));
   const [history, setHistory] = useState<CompletedCrawl[]>(loadCrawlHistory);
   const [isPlannerOpen, setIsPlannerOpen] = useState(false);
@@ -80,7 +109,7 @@ export const useCrawlSession = ({
       .catch(() => {
         if (!cancelled) setRouteFailedFor(crawl.id);
       });
-    return () => {
+    return (): void => {
       cancelled = true;
     };
     // Once per crawl; the crawl changing as stops are ticked off doesn't matter
@@ -97,7 +126,7 @@ export const useCrawlSession = ({
 
   const isCrawlMode = crawl !== null && !isBrowsing;
 
-  const isDone = (pubId: number) => (crawl ? isStopDone(crawl, pubId, indexedVisits) : false);
+  const isDone = (pubId: number): boolean => (crawl ? isStopDone(crawl, pubId, indexedVisits) : false);
 
   const doneStopIds = useMemo(
     () =>
@@ -139,13 +168,13 @@ export const useCrawlSession = ({
     };
   }, [crawl, pubsById, doneStopIds, hiddenIds]);
 
-  const showRoute = () => setRouteFitKey((key) => key + 1);
+  const showRoute = (): void => setRouteFitKey((key) => key + 1);
 
   /**
    * Starts a crawl, noting the achievements already unlocked so its summary
    * can show what it unlocked
    */
-  const start = (planned: Crawl, unlockedAtStart: string[]) => {
+  const start = (planned: Crawl, unlockedAtStart: string[]): void => {
     setCrawl({ ...planned, unlockedAtStart });
     setIsPlannerOpen(false);
     setIsBrowsing(false);
@@ -156,14 +185,14 @@ export const useCrawlSession = ({
   };
 
   /** Clears the crawl; visits logged on it are kept */
-  const end = () => {
+  const end = (): void => {
     setCrawl(null);
     setIsBrowsing(false);
     setIsEndPending(false);
   };
 
   /** Ends a completed crawl, keeping it in the history for achievements */
-  const finish = () => {
+  const finish = (): void => {
     if (currentAsCompleted) {
       setHistory((current) => mergeCrawlHistory(current, [currentAsCompleted]));
     }
@@ -171,7 +200,7 @@ export const useCrawlSession = ({
   };
 
   /** Gives up on a treasure-hunt clue and shows the pub */
-  const reveal = (pubId: number) =>
+  const reveal = (pubId: number): void =>
     setCrawl((current) =>
       current && !current.revealed?.includes(pubId)
         ? { ...current, revealed: [...(current.revealed ?? []), pubId] }
@@ -182,7 +211,7 @@ export const useCrawlSession = ({
    * Leaves browsing for crawl mode, showing the next stop not yet checked
    * in at (the last stop if they all are)
    */
-  const backToCrawl = () => {
+  const backToCrawl = (): void => {
     if (!crawl) return;
     const nextStop =
       crawl.stops.find((stop) => !doneStopIds.has(stop.pubId)) ?? crawl.stops[crawl.stops.length - 1];
@@ -192,7 +221,7 @@ export const useCrawlSession = ({
   };
 
   /** A crawl from a backup file */
-  const restore = (restored: Crawl) => {
+  const restore = (restored: Crawl): void => {
     setCrawl(restored);
     showRoute();
   };
@@ -203,7 +232,7 @@ export const useCrawlSession = ({
     // The history, with the crawl under way if it's complete, for
     // achievements unlocked by finishing it
     historyWithCurrent: currentAsCompleted ? mergeCrawlHistory(history, [currentAsCompleted]) : history,
-    restoreHistory: (crawls: CompletedCrawl[]) => setHistory((current) => mergeCrawlHistory(current, crawls)),
+    restoreHistory: (crawls: CompletedCrawl[]): void => setHistory((current) => mergeCrawlHistory(current, crawls)),
     isCrawlMode,
     route,
     routeFitKey,
@@ -213,16 +242,16 @@ export const useCrawlSession = ({
     isDone,
     isComplete,
     isPlannerOpen,
-    openPlanner: () => setIsPlannerOpen(true),
-    closePlanner: () => setIsPlannerOpen(false),
+    openPlanner: (): void => setIsPlannerOpen(true),
+    closePlanner: (): void => setIsPlannerOpen(false),
     start,
     isEndPending,
-    requestEnd: () => setIsEndPending(true),
-    cancelEnd: () => setIsEndPending(false),
+    requestEnd: (): void => setIsEndPending(true),
+    cancelEnd: (): void => setIsEndPending(false),
     end,
     finish,
     reveal,
-    browse: () => setIsBrowsing(true),
+    browse: (): void => setIsBrowsing(true),
     backToCrawl,
     showRoute,
     restore,

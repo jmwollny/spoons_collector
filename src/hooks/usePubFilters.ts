@@ -17,8 +17,22 @@ const readVisitFilter = (): VisitFilter => {
   }
 };
 
+export type UsePubFiltersResult = {
+  searchTerm: string;
+  setSearchTerm: React.Dispatch<React.SetStateAction<string>>;
+  selectedRegion: string;
+  setSelectedRegion: React.Dispatch<React.SetStateAction<string>>;
+  visitFilter: VisitFilter;
+  setVisitFilter: React.Dispatch<React.SetStateAction<VisitFilter>>;
+  chooseVisitFilter: (filter: VisitFilter) => void;
+  sortBy: string;
+  setSortBy: React.Dispatch<React.SetStateAction<string>>;
+  filteredLocations: PubLocation[];
+  clearFilters: () => void;
+};
+
 /** The pub list's search, region and visit filters, and its sort order */
-export const usePubFilters = (locations: PubLocation[], visitedLocationIds: Set<number>) => {
+export const usePubFilters = (locations: PubLocation[], visitedLocationIds: Set<number>): UsePubFiltersResult => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRegion, setSelectedRegion] = useState('all');
   const [visitFilter, setVisitFilter] = useState<VisitFilter>(readVisitFilter);
@@ -46,7 +60,7 @@ export const usePubFilters = (locations: PubLocation[], visitedLocationIds: Set<
    * shows. Used to show a pub the filters hide (a crawl stop, an arrival),
    * so it must show them all, not reset to a starting filter.
    */
-  const clearFilters = () => {
+  const clearFilters = (): void => {
     setSearchTerm('');
     setSelectedRegion('all');
     setVisitFilter('all');
@@ -56,7 +70,7 @@ export const usePubFilters = (locations: PubLocation[], visitedLocationIds: Set<
    * The user choosing a visit filter: remembered for next time. (Filters
    * the app sets itself, e.g. for a crawl or Near me, aren't.)
    */
-  const chooseVisitFilter = (filter: VisitFilter) => {
+  const chooseVisitFilter = (filter: VisitFilter): void => {
     setVisitFilter(filter);
     try {
       window.localStorage.setItem(VISIT_FILTER_KEY, filter);

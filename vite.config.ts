@@ -1,7 +1,7 @@
 /// <reference types="vitest/config" />
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 /**
@@ -12,7 +12,7 @@ import react from '@vitejs/plugin-react'
 const preloadPubData = (): Plugin => ({
   name: 'preload-pub-data',
   apply: 'build',
-  transformIndexHtml(_html, context) {
+  transformIndexHtml(_html, context): HtmlTagDescriptor[] {
     const asset = Object.values(context.bundle ?? {}).find(
       (file) => file.type === 'asset' && /spoons_enriched-.*\.json$/.test(file.fileName),
     )
@@ -34,7 +34,7 @@ const preloadPubData = (): Plugin => ({
 const leaveOutPubPhotos = (outDir: string): Plugin => ({
   name: 'leave-out-pub-photos',
   apply: 'build',
-  async closeBundle() {
+  async closeBundle(): Promise<void> {
     await rm(join(outDir, 'images'), { recursive: true, force: true })
   },
 })
@@ -46,7 +46,7 @@ const leaveOutPubPhotos = (outDir: string): Plugin => ({
 const leaveOutPubHistories = (): Plugin => ({
   name: 'leave-out-pub-histories',
   apply: 'build',
-  generateBundle(_options, bundle) {
+  generateBundle(_options, bundle): void {
     for (const file of Object.values(bundle)) {
       if (file.type !== 'asset' || !/spoons_enriched-.*\.json$/.test(file.fileName)) continue
       const text = typeof file.source === 'string' ? file.source : new TextDecoder().decode(file.source)

@@ -13,7 +13,7 @@ type PhotoFieldProps = {
  * Adds a photo to a visit. On a phone, choosing a photo offers the camera
  * as well as the gallery.
  */
-export const PhotoField = ({ photo, savedPhotoUrl, onChoose, onRemove }: PhotoFieldProps) => {
+export const PhotoField = ({ photo, savedPhotoUrl, onChoose, onRemove }: PhotoFieldProps): React.JSX.Element => {
   const inputId = useId();
   const previewUrl =
     photo.kind === 'new' ? photo.previewUrl : photo.kind === 'kept' ? savedPhotoUrl : null;

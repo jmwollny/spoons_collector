@@ -25,7 +25,7 @@ export const Modal = ({
   className = '',
   role = 'dialog',
   closeLabel = 'Close',
-}: ModalProps) => {
+}: ModalProps): React.JSX.Element => {
   const titleId = useId();
   useDismiss(onClose);
 

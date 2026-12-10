@@ -21,21 +21,26 @@ type ProgressSectionProps = {
 // (e.g. before any visits)
 export const MIN_CARD_HEIGHT = 420;
 
+type UseStatsCardHeightResult = {
+  section: React.RefObject<HTMLElement | null>;
+  height: number;
+};
+
 /**
  * The height of the Your stats card, kept up to date as it changes, so the
  * other cards can match it
  */
-const useStatsCardHeight = () => {
+const useStatsCardHeight = (): UseStatsCardHeightResult => {
   const section = useRef<HTMLElement>(null);
   const [height, setHeight] = useState(0);
   useLayoutEffect(() => {
     const stats = section.current?.querySelector<HTMLElement>('.stats-panel');
     if (!stats) return;
-    const measure = () => setHeight(stats.offsetHeight);
+    const measure = (): void => setHeight(stats.offsetHeight);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(stats);
-    return () => observer.disconnect();
+    return (): void => observer.disconnect();
   }, []);
   return { section, height: Math.max(height, MIN_CARD_HEIGHT) };
 };
@@ -53,7 +58,7 @@ export const ProgressSection = ({
   visitedLocationIds,
   indexedVisits,
   crawlHistory = [],
-}: ProgressSectionProps) => {
+}: ProgressSectionProps): React.JSX.Element => {
   const stats = useStatsCardHeight();
   return (
     <section

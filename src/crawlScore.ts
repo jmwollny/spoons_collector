@@ -17,7 +17,7 @@ const MEAL_BONUS = 10;
  * user, plus a bonus for a meal stop, and half as much again on a treasure
  * hunt for a stop found without revealing it.
  */
-export const stopPoints = (crawl: Crawl, stopIndex: number, pubsById: Map<number, PubLocation>) => {
+export const stopPoints = (crawl: Crawl, stopIndex: number, pubsById: Map<number, PubLocation>): number => {
   const stop = crawl.stops[stopIndex];
   const pub = pubsById.get(stop.pubId);
   let points = (RARITY_POINTS[pub?.rarity ?? ''] ?? 0) * (stop.wasNew ? 2 : 1);
@@ -26,7 +26,7 @@ export const stopPoints = (crawl: Crawl, stopIndex: number, pubsById: Map<number
   return points;
 };
 
-export const crawlScore = (crawl: Crawl, doneIds: Set<number>, pubsById: Map<number, PubLocation>) =>
+export const crawlScore = (crawl: Crawl, doneIds: Set<number>, pubsById: Map<number, PubLocation>): number =>
   crawl.stops.reduce(
     (total, stop, index) => total + (doneIds.has(stop.pubId) ? stopPoints(crawl, index, pubsById) : 0),
     0,
@@ -62,9 +62,16 @@ export const completedCrawl = (
   revealedCount: crawl.revealed?.length ?? 0,
 });
 
+export type CrawlAchievement = {
+  title: string;
+  detail: string;
+  progress: number;
+  target: number;
+};
+
 /** Achievements for crawls, alongside those for visits */
-export const crawlAchievements = (crawls: CompletedCrawl[]) => {
-  const best = (measure: (crawl: CompletedCrawl) => number) => Math.max(0, ...crawls.map(measure));
+export const crawlAchievements = (crawls: CompletedCrawl[]): CrawlAchievement[] => {
+  const best = (measure: (crawl: CompletedCrawl) => number): number => Math.max(0, ...crawls.map(measure));
   return [
     { title: 'Crawler', detail: 'Finish a Spoons crawl.', progress: crawls.length, target: 1 },
     {
@@ -113,11 +120,11 @@ export const loadCrawlHistory = (): CompletedCrawl[] => {
   }
 };
 
-export const saveCrawlHistory = (crawls: CompletedCrawl[]) =>
+export const saveCrawlHistory = (crawls: CompletedCrawl[]): void =>
   window.localStorage.setItem(HISTORY_KEY, JSON.stringify(crawls));
 
 /** Adds crawls not already in the history (matched by id), oldest first */
-export const mergeCrawlHistory = (current: CompletedCrawl[], more: CompletedCrawl[]) => {
+export const mergeCrawlHistory = (current: CompletedCrawl[], more: CompletedCrawl[]): CompletedCrawl[] => {
   const known = new Set(current.map((crawl) => crawl.id));
   return [...current, ...more.filter((crawl) => !known.has(crawl.id))].sort((a, b) => a.date.localeCompare(b.date));
 };

@@ -15,7 +15,7 @@ type MapCameraOptions = {
  * the pub Near me picked, and keeps Leaflet in step with the map's size.
  * Must be used inside a MapContainer.
  */
-export const useMapCamera = ({ selected, userPosition, expanded }: MapCameraOptions) => {
+export const useMapCamera = ({ selected, userPosition, expanded }: MapCameraOptions): void => {
   const map = useMap();
   const selectedLat = selected?.lat;
   const selectedLon = selected?.lon;
@@ -25,7 +25,7 @@ export const useMapCamera = ({ selected, userPosition, expanded }: MapCameraOpti
   useEffect(() => {
     const observer = new ResizeObserver(() => map.invalidateSize());
     observer.observe(map.getContainer());
-    return () => observer.disconnect();
+    return (): void => observer.disconnect();
   }, [map]);
 
   // Scroll-wheel zoom is off on the page, where the wheel should scroll the

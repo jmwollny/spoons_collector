@@ -23,7 +23,7 @@ export const ConfirmDialog = ({
   variant = 'primary',
   onConfirm,
   onCancel,
-}: ConfirmDialogProps) => (
+}: ConfirmDialogProps): React.JSX.Element => (
   <Modal
     title={title}
     onClose={onCancel}

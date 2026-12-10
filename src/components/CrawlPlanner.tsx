@@ -22,7 +22,7 @@ type CrawlPlannerProps = {
 };
 
 // "HH:MM" → minutes after midnight
-const toMinutes = (time: string) => {
+const toMinutes = (time: string): number => {
   const [hours, minutes] = time.split(':').map(Number);
   return hours * 60 + minutes;
 };
@@ -36,7 +36,7 @@ export const CrawlPlanner = ({
   hasCrawl,
   onPlan,
   onClose,
-}: CrawlPlannerProps) => {
+}: CrawlPlannerProps): React.JSX.Element => {
   const [startKind, setStartKind] = useState<StartKind>('pub');
   const [town, setTown] = useState(selectedPub.city);
   const [options, setOptions] = useState<CrawlOptionValues>({
@@ -64,7 +64,7 @@ export const CrawlPlanner = ({
     return { kind: 'here', ...(await getCurrentLocation()) };
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
     setPlanning(true);
     setError(null);

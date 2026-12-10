@@ -15,8 +15,8 @@ type StarRatingProps = {
  * A row of stars. Clicking a star rates up to it; clicking the first star
  * again when it's the only one lit clears the rating.
  */
-const StarRating = ({ maxRating, rating, size, disabled = false, onClicked }: StarRatingProps) => {
-  const choose = (id: number) => {
+const StarRating = ({ maxRating, rating, size, disabled = false, onClicked }: StarRatingProps): React.JSX.Element => {
+  const choose = (id: number): void => {
     onClicked?.(rating === 0 && id === 0 ? -1 : id);
   };
 

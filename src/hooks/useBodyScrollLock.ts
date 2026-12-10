@@ -5,12 +5,12 @@ import { useEffect } from 'react';
 let locks = 0;
 
 /** While `active`, the page behind an overlay can't scroll */
-export const useBodyScrollLock = (active = true) => {
+export const useBodyScrollLock = (active = true): void => {
   useEffect(() => {
     if (!active) return;
     locks += 1;
     document.body.style.overflow = 'hidden';
-    return () => {
+    return (): void => {
       locks -= 1;
       if (locks === 0) document.body.style.overflow = '';
     };

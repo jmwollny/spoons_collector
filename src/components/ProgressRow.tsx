@@ -7,7 +7,7 @@ type ProgressRowProps = {
 };
 
 /** One line of a progress list: label, "visited/total" and a filled bar */
-export const ProgressRow = ({ label, visited, total, color }: ProgressRowProps) => {
+export const ProgressRow = ({ label, visited, total, color }: ProgressRowProps): React.JSX.Element => {
   const percentage = total > 0 ? Math.round((visited / total) * 100) : 0;
   return (
     <li className="progress-row">

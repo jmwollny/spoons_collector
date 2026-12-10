@@ -11,10 +11,10 @@ const BLANK = '▇▇▇';
 const MAX_CLUE_LENGTH = 240;
 const MAX_CLUE_SENTENCES = 2;
 
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The words that would give the pub away: its name's distinctive words and its town */
-const giveaways = (pub: PubLocation) =>
+const giveaways = (pub: PubLocation): string[] =>
   [...pub.name.split(/[^\p{L}\p{N}']+/u), ...pub.city.split(/[^\p{L}\p{N}']+/u)]
     .map((word) => word.replace(/'s$/i, ''))
     .filter((word) => word.length >= 3 && !COMMON_WORDS.has(word.toLowerCase()));
@@ -23,7 +23,7 @@ const giveaways = (pub: PubLocation) =>
  * A clue to a pub for a treasure hunt: the start of its history, with its
  * name and town blanked out. Pubs without much history get a plainer clue.
  */
-export const makeClue = (pub: PubLocation) => {
+export const makeClue = (pub: PubLocation): string => {
   const history = pub.history.trim();
   if (history.length < 40) {
     return `A ${pub.rarity.toLowerCase()} Wetherspoon in ${pub.region}.`;
@@ -47,7 +47,7 @@ export const makeClue = (pub: PubLocation) => {
  * revealed. Never the pub the crawl starts at, which the user chose. Empty
  * on an ordinary crawl.
  */
-export const hiddenStopIds = (crawl: Crawl, doneIds: Set<number>) =>
+export const hiddenStopIds = (crawl: Crawl, doneIds: Set<number>): Set<number> =>
   new Set(
     crawl.treasureHunt
       ? crawl.stops

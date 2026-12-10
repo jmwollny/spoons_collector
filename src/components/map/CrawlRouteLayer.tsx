@@ -25,7 +25,7 @@ type CrawlRouteLayerProps = {
  * (dashed only for the leg from a start that isn't a pub), otherwise a
  * dashed straight line
  */
-export const CrawlRouteLayer = ({ route, fitKey, onSelect }: CrawlRouteLayerProps) => {
+export const CrawlRouteLayer = ({ route, fitKey, onSelect }: CrawlRouteLayerProps): React.JSX.Element => {
   const map = useMap();
   const points: Array<[number, number]> = [
     ...(route.start ? [[route.start.lat, route.start.lon] as [number, number]] : []),

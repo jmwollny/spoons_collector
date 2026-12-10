@@ -7,7 +7,9 @@ skill; the rules below are specific to this project and take precedence.
 ## Commands
 
 - `npm run dev`: dev server on port 2112
-- `npm run lint`: oxlint (`react/rules-of-hooks` is an error)
+- `npm run lint`: oxlint (`react/rules-of-hooks` and
+  `typescript/explicit-function-return-type` are errors; the return-type rule
+  is off in tests)
 - `npm test`: Vitest + React Testing Library + `@testing-library/user-event`
 - `npm run build`: type-check and build
 

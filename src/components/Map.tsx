@@ -58,7 +58,7 @@ export function Map({
   crawlRoute,
   routeFitKey,
   livePosition,
-}: MapProps) {
+}: MapProps): React.JSX.Element {
   // On phones the key folds away behind a button while the map fills the screen
   const [isKeyOpen, setIsKeyOpen] = useState(false);
   const selected = locations.find((location) => location.id === selectedLocationId);

@@ -4,10 +4,10 @@ import { plural } from '../../utils';
 const WIDTH = 1080;
 const HEIGHT = 1350;
 
-const starsText = (stars: number) => `${'★'.repeat(Math.round(stars))}${'☆'.repeat(3 - Math.round(stars))}`;
+const starsText = (stars: number): string => `${'★'.repeat(Math.round(stars))}${'☆'.repeat(3 - Math.round(stars))}`;
 
 /** The lines under the big numbers, leaving out what the year doesn't have */
-export const yearCardLines = (summary: YearSummary) =>
+export const yearCardLines = (summary: YearSummary): [string, string][] =>
   [
     summary.favourite && ['Favourite', `${summary.favourite.pub.name}, ${summary.favourite.pub.city}`],
     summary.rarest && ['Rarest', `${summary.rarest.name} (${summary.rarest.rarity})`],
@@ -17,7 +17,7 @@ export const yearCardLines = (summary: YearSummary) =>
   ].filter((line): line is [string, string] => Boolean(line));
 
 // Shortens text with "…" to fit a width
-const fit = (context: CanvasRenderingContext2D, text: string, width: number) => {
+const fit = (context: CanvasRenderingContext2D, text: string, width: number): string => {
   if (context.measureText(text).width <= width) return text;
   let shortened = text;
   while (shortened.length > 1 && context.measureText(`${shortened}…`).width > width) {
@@ -40,7 +40,7 @@ export const drawYearCard = async (summary: YearSummary): Promise<Blob | null> =
   context.fillStyle = '#1c1c1e';
   context.fillRect(28, 28, WIDTH - 56, HEIGHT - 56);
 
-  const font = (weight: number, size: number) =>
+  const font = (weight: number, size: number): string =>
     `${weight} ${size}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
   const left = 96;
   const textWidth = WIDTH - left * 2;

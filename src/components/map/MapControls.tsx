@@ -7,7 +7,7 @@ type MapControlsProps = {
 };
 
 /** Full screen on and off, and Near me while it's on */
-export const MapControls = ({ expanded, onToggleExpanded, onNearMe, locating }: MapControlsProps) => (
+export const MapControls = ({ expanded, onToggleExpanded, onNearMe, locating }: MapControlsProps): React.JSX.Element => (
   <div className="map-controls">
     <button
       type="button"

@@ -33,23 +33,23 @@ const STATUS_MS = 6000;
  * (and any crawl under way) to a file and restoring them from one. Visits
  * otherwise live only on this browser or phone.
  */
-export const AppMenu = (props: AppMenuProps) => {
+export const AppMenu = (props: AppMenuProps): React.JSX.Element => {
   const { visits, crawl, backup } = props;
   const restore = useBackupRestore(props);
   const [isOpen, setIsOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const close = () => setIsOpen(false);
+  const close = (): void => setIsOpen(false);
 
   // Escape or Back closes the menu; so does a click anywhere else
   useDismiss(close, isOpen);
   useEffect(() => {
     if (!isOpen) return;
-    const onPointerDown = (event: PointerEvent) => {
+    const onPointerDown = (event: PointerEvent): void => {
       if (!menu.current?.contains(event.target as Node)) setIsOpen(false);
     };
     document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
+    return (): void => document.removeEventListener('pointerdown', onPointerDown);
   }, [isOpen]);
 
   // A success note goes by itself; an error stays until dismissed
@@ -57,15 +57,15 @@ export const AppMenu = (props: AppMenuProps) => {
   useEffect(() => {
     if (status?.kind !== 'success') return;
     const timer = window.setTimeout(clearStatus, STATUS_MS);
-    return () => window.clearTimeout(timer);
+    return (): void => window.clearTimeout(timer);
   }, [status, clearStatus]);
 
-  const backUp = () => {
+  const backUp = (): void => {
     close();
     void restore.backUp();
   };
 
-  const chooseFile = () => {
+  const chooseFile = (): void => {
     close();
     fileInput.current?.click();
   };

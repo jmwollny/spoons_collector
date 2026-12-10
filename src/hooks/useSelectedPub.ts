@@ -2,8 +2,15 @@ import { useEffect, useState } from 'react';
 import type { PubLocation } from '../types';
 import type { PubFilters } from './usePubFilters';
 
+export type UseSelectedPubResult = {
+  selectedId: number;
+  selectedPub: PubLocation;
+  select: React.Dispatch<React.SetStateAction<number>>;
+  selectAnyPub: (pubId: number) => void;
+};
+
 /** The pub selected on the map, kept among those the filters show */
-export const useSelectedPub = (locations: PubLocation[], filters: PubFilters) => {
+export const useSelectedPub = (locations: PubLocation[], filters: PubFilters): UseSelectedPubResult => {
   const { filteredLocations } = filters;
   const [selectedId, setSelectedId] = useState<number>(locations[0]?.id ?? 0);
 
@@ -24,7 +31,7 @@ export const useSelectedPub = (locations: PubLocation[], filters: PubFilters) =>
    * otherwise the selection would jump straight back to a pub on the list.
    * For crawl stops, arrivals and the like, which can be anywhere.
    */
-  const selectAnyPub = (pubId: number) => {
+  const selectAnyPub = (pubId: number): void => {
     if (!filteredLocations.some((location) => location.id === pubId)) {
       filters.clearFilters();
     }

@@ -38,7 +38,7 @@ export const CardFront = ({
   distanceMiles,
   compact,
   hidden,
-}: CardFrontProps) => (
+}: CardFrontProps): React.JSX.Element => (
   <div className="card-face card-face-front" aria-hidden={hidden}>
     <CardHeader name={name} visited={visited} />
 

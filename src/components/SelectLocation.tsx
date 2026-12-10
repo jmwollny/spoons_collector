@@ -12,10 +12,10 @@ type SelectLocationProps = {
   onHasMatchesChange?: (hasMatches: boolean) => void;
 };
 
-const byNameThenTown = (a: PubLocation, b: PubLocation) =>
+const byNameThenTown = (a: PubLocation, b: PubLocation): number =>
   a.name.localeCompare(b.name) || a.city.localeCompare(b.city);
 
-const filterLocations = (locations: PubLocation[], text: string) => {
+const filterLocations = (locations: PubLocation[], text: string): PubLocation[] => {
   const normalized = text.trim().toLowerCase();
   if (!normalized) {
     return locations;
@@ -35,7 +35,7 @@ export const SelectLocation = ({
   disabled = false,
   onSelect,
   onHasMatchesChange,
-}: SelectLocationProps) => {
+}: SelectLocationProps): React.JSX.Element => {
   const [query, setQuery] = useState('');
 
   const sortedLocations = useMemo(() => [...locations].sort(byNameThenTown), [locations]);
@@ -50,7 +50,7 @@ export const SelectLocation = ({
     onHasMatchesChange?.(hasMatches);
   }, [hasMatches, onHasMatchesChange]);
 
-  const handleQueryChange = (text: string) => {
+  const handleQueryChange = (text: string): void => {
     setQuery(text);
     const newMatches = filterLocations(sortedLocations, text);
     // Keep the selection inside the list being shown

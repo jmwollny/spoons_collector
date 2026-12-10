@@ -21,7 +21,7 @@ export const MapToolbar = ({
   onPlanCrawl,
   canPlanCrawl,
   children,
-}: MapToolbarProps) => (
+}: MapToolbarProps): React.JSX.Element => (
   <div className="map-selector-container">
     <div className="map-selector-actions">
       <ActionButton variant="primary" onClick={onAddVisit}>

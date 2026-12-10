@@ -23,7 +23,7 @@ const listeners = new Set<() => void>();
 // Changes whenever any history loads or fails, for useSyncExternalStore
 let version = 0;
 
-const stored = () => {
+const stored = (): Record<string, string> => {
   if (!histories) {
     try {
       histories = JSON.parse(window.localStorage.getItem(storageKey) ?? '{}') as Record<string, string>;
@@ -34,17 +34,17 @@ const stored = () => {
   return histories;
 };
 
-const changed = () => {
+const changed = (): void => {
   version++;
   listeners.forEach((listener) => listener());
 };
 
 /** The text of the excerpt's HTML, e.g. "<p>Fowler &amp; Co…</p>" */
-const htmlToText = (html: string) =>
+const htmlToText = (html: string): string =>
   (new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '').replace(/\s+/g, ' ').trim();
 
 /** Loads a history from the site and keeps it; failures are remembered until tried again */
-const load = async (historyId: number) => {
+const load = async (historyId: number): Promise<void> => {
   if (loading.has(historyId)) return;
   loading.add(historyId);
   failed.delete(historyId);
@@ -68,11 +68,11 @@ const load = async (historyId: number) => {
   }
 };
 
-const subscribe = (listener: () => void) => {
+const subscribe = (listener: () => void): () => boolean => {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return (): boolean => listeners.delete(listener);
 };
-const getVersion = () => version;
+const getVersion = (): number => version;
 
 /** The history as far as it's known, without loading anything */
 export const pubHistoryNow = (pub: HistoryPub, online = PHOTOS_ONLINE): PubHistory => {
@@ -101,7 +101,7 @@ export const usePubHistory = (pub: HistoryPub, needed = true, online = PHOTOS_ON
 };
 
 /** For tests: forgets every history */
-export const resetPubHistories = () => {
+export const resetPubHistories = (): void => {
   histories = null;
   loading.clear();
   failed.clear();

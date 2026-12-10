@@ -4,7 +4,7 @@ type VisitMetricsProps = {
 };
 
 /** How many pubs the user has visited, and what share of them all */
-export const VisitMetrics = ({ visitedCount, totalCount }: VisitMetricsProps) => (
+export const VisitMetrics = ({ visitedCount, totalCount }: VisitMetricsProps): React.JSX.Element => (
   <div className="hero-metrics">
     <div className="metric-card">
       <strong>{visitedCount}</strong>

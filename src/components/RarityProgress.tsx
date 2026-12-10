@@ -17,7 +17,7 @@ type RarityProgressProps = {
   visitedLocationIds: Set<number>;
 };
 
-export const RarityProgress = ({ locations, visitedLocationIds }: RarityProgressProps) => {
+export const RarityProgress = ({ locations, visitedLocationIds }: RarityProgressProps): React.JSX.Element => {
   const tiers = useMemo(
     () =>
       RARITIES.map(({ name, color }) => {

@@ -12,11 +12,11 @@ type BackupReminderProps = {
  * Nudges the user to back up when they have visits that aren't in a
  * backup (see isBackupReminderDue). "Later" puts it off for a week.
  */
-export const BackupReminder = ({ backup, visitCount, today }: BackupReminderProps) => {
+export const BackupReminder = ({ backup, visitCount, today }: BackupReminderProps): React.JSX.Element => {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const backUpNow = async () => {
+  const backUpNow = async (): Promise<void> => {
     setSaving(true);
     setError(null);
     try {

@@ -18,10 +18,10 @@ export type CardBackProps = {
   hidden: boolean;
 };
 
-const hasLink = (url: string) => Boolean(url) && url !== 'NONE';
+const hasLink = (url: string): boolean => Boolean(url) && url !== 'NONE';
 
 // Links open in a new tab, without also flipping the card
-const ExternalLink = ({ href, children }: { href: string; children: string }) => (
+const ExternalLink = ({ href, children }: { href: string; children: string }): React.JSX.Element => (
   <a href={href} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()}>
     {children}
   </a>
@@ -38,7 +38,7 @@ export const CardBack = ({
   website,
   menu,
   hidden,
-}: CardBackProps) => {
+}: CardBackProps): React.JSX.Element => {
   // Loaded once the card is turned over
   const { text, status } = usePubHistory({ history, historyId }, !hidden);
   return (

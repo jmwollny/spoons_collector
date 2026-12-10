@@ -27,14 +27,19 @@ const MAX_ACCURACY_METRES = 75;
 // the door doesn't
 export const DWELL_MS = 45_000;
 
-const metresBetween = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) =>
+const metresBetween = (a: { lat: number; lon: number }, b: { lat: number; lon: number }): number =>
   distanceMiles(a.lat, a.lon, b.lat, b.lon) * METRES_PER_MILE;
+
+export type UseLiveLocationResult = {
+  position: LivePosition | null;
+  error: string | null;
+};
 
 /**
  * Follows the device's position while `enabled`, pausing while the app is
  * in the background to save battery.
  */
-export const useLiveLocation = (enabled: boolean) => {
+export const useLiveLocation = (enabled: boolean): UseLiveLocationResult => {
   const [position, setPosition] = useState<LivePosition | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isForeground, setIsForeground] = useState(true);
@@ -44,13 +49,13 @@ export const useLiveLocation = (enabled: boolean) => {
   useEffect(() => {
     if (Capacitor.isNativePlatform()) {
       const listener = App.addListener('appStateChange', ({ isActive }) => setIsForeground(isActive));
-      return () => {
+      return (): void => {
         void listener.then((handle) => handle.remove());
       };
     }
-    const onVisibility = () => setIsForeground(document.visibilityState === 'visible');
+    const onVisibility = (): void => setIsForeground(document.visibilityState === 'visible');
     document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
+    return (): void => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
   useEffect(() => {
@@ -60,7 +65,7 @@ export const useLiveLocation = (enabled: boolean) => {
     let watchId: string | null = null;
     let cancelled = false;
 
-    const start = async () => {
+    const start = async (): Promise<void> => {
       try {
         // Asks for permission the first time (in a browser, the browser asks)
         if (Capacitor.isNativePlatform()) {
@@ -99,7 +104,7 @@ export const useLiveLocation = (enabled: boolean) => {
     };
     void start();
 
-    return () => {
+    return (): void => {
       cancelled = true;
       if (watchId) void Geolocation.clearWatch({ id: watchId });
     };
@@ -128,7 +133,7 @@ const pubWithin = (
  * The pub the user is at: within ARRIVE_METRES for DWELL_MS, on readings
  * accurate enough to trust. Stays set until they're LEAVE_METRES away.
  */
-export const useArrival = (position: LivePosition | null, locations: PubLocation[]) => {
+export const useArrival = (position: LivePosition | null, locations: PubLocation[]): number | null => {
   // The pub the user is near, and since when
   const [candidate, setCandidate] = useState<{ pubId: number; since: number } | null>(null);
   const [arrivedPubId, setArrivedPubId] = useState<number | null>(null);
@@ -174,7 +179,7 @@ export const useArrival = (position: LivePosition | null, locations: PubLocation
       },
       Math.max(0, candidate.since + DWELL_MS - Date.now()),
     );
-    return () => window.clearTimeout(timer);
+    return (): void => window.clearTimeout(timer);
   }, [candidate, locations]);
 
   return arrivedPubId;

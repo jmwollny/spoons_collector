@@ -13,14 +13,14 @@ type YearInSpoonsProps = {
 };
 
 /** A year's visits as a card, to look back on and share as an image */
-export const YearInSpoons = ({ visits, pubsById, onClose }: YearInSpoonsProps) => {
+export const YearInSpoons = ({ visits, pubsById, onClose }: YearInSpoonsProps): React.JSX.Element => {
   const years = useMemo(() => yearsWithVisits(visits), [visits]);
   const [year, setYear] = useState(years[0]);
   const [status, setStatus] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
   const summary = useMemo(() => yearInSpoons(year, visits, pubsById), [year, visits, pubsById]);
 
-  const share = async () => {
+  const share = async (): Promise<void> => {
     setSharing(true);
     setStatus(null);
     try {

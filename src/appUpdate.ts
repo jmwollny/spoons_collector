@@ -21,8 +21,8 @@ const dismissedKey = 'spoons-collector-update-dismissed';
 export type Release = { version: string; url: string };
 
 /** Compares versions like 1.2 or v1.10.1: above 0 if a is newer than b */
-export const compareVersions = (a: string, b: string) => {
-  const parts = (version: string) => version.replace(/^v/i, '').split('.').map((part) => parseInt(part, 10) || 0);
+export const compareVersions = (a: string, b: string): number => {
+  const parts = (version: string): number[] => version.replace(/^v/i, '').split('.').map((part) => parseInt(part, 10) || 0);
   const [first, second] = [parts(a), parts(b)];
   for (let index = 0; index < Math.max(first.length, second.length); index++) {
     const difference = (first[index] ?? 0) - (second[index] ?? 0);
@@ -44,7 +44,7 @@ export const fetchLatestRelease = async (): Promise<Release | null> => {
   }
 };
 
-const read = (key: string) => {
+const read = (key: string): string | null => {
   try {
     return window.localStorage.getItem(key);
   } catch {
@@ -52,7 +52,7 @@ const read = (key: string) => {
   }
 };
 
-const write = (key: string, value: string) => {
+const write = (key: string, value: string): void => {
   try {
     window.localStorage.setItem(key, value);
   } catch {
@@ -69,17 +69,22 @@ const readLatest = (): Release | null => {
   }
 };
 
+export type UseAppUpdateResult = {
+  update: Release | null;
+  dismiss: () => void;
+};
+
 /**
  * A newer version of the app than this one, unless the user has said
  * "Not now" to it; and dismissing it.
  */
-export const useAppUpdate = (today: string) => {
+export const useAppUpdate = (today: string): UseAppUpdateResult => {
   const [update, setUpdate] = useState<Release | null>(null);
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     let cancelled = false;
-    void (async () => {
+    void (async (): Promise<void> => {
       const { version: installed } = await App.getInfo();
       let latest = readLatest();
       if (read(checkedKey) !== today) {
@@ -101,12 +106,12 @@ export const useAppUpdate = (today: string) => {
     })().catch(() => {
       // No update notice; nothing else is affected
     });
-    return () => {
+    return (): void => {
       cancelled = true;
     };
   }, [today]);
 
-  const dismiss = () => {
+  const dismiss = (): void => {
     if (update) write(dismissedKey, update.version);
     setUpdate(null);
   };

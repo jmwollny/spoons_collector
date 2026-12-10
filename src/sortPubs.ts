@@ -32,7 +32,7 @@ const RARITY_WEIGHTS: Record<string, number> = {
   Legendary: 5,
 };
 
-const byName = (a: PubLocation, b: PubLocation) => a.name.localeCompare(b.name);
+const byName = (a: PubLocation, b: PubLocation): number => a.name.localeCompare(b.name);
 
 /**
  * The pubs in the chosen order. Ties, and pubs without what's being sorted
@@ -48,12 +48,12 @@ export const sortPubs = (
   indexedVisits: Record<number, VisitEntry[]>,
   distances: Map<number, number> | null,
 ): PubLocation[] => {
-  const latest = (pub: PubLocation) => indexedVisits[pub.id]?.[0];
-  const weight = (pub: PubLocation) => RARITY_WEIGHTS[pub.rarity] || 0;
+  const latest = (pub: PubLocation): VisitEntry => indexedVisits[pub.id]?.[0];
+  const weight = (pub: PubLocation): number => RARITY_WEIGHTS[pub.rarity] || 0;
 
   // Visited pubs first (by `compare`), then the rest by name
   const visitedFirst =
-    (compare: (a: VisitEntry, b: VisitEntry) => number) => (a: PubLocation, b: PubLocation) => {
+    (compare: (a: VisitEntry, b: VisitEntry) => number): (a: PubLocation, b: PubLocation) => number => (a: PubLocation, b: PubLocation): number => {
       const visitA = latest(a);
       const visitB = latest(b);
       if (visitA && !visitB) return -1;

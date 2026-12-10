@@ -22,20 +22,20 @@ type Shared = {
   st: Array<[number, number, number, number]>;
 };
 
-const toBase64Url = (text: string) =>
+const toBase64Url = (text: string): string =>
   btoa(String.fromCharCode(...new TextEncoder().encode(text)))
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
     .replace(/=+$/, '');
 
-const fromBase64Url = (code: string) => {
+const fromBase64Url = (code: string): string => {
   const base64 = code.replace(/-/g, '+').replace(/_/g, '/');
   const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 };
 
 /** A crawl as a code a friend can join it with */
-export const encodeCrawl = (crawl: Crawl) => {
+export const encodeCrawl = (crawl: Crawl): string => {
   const shared: Shared = {
     d: crawl.date,
     m: crawl.mode,
@@ -51,7 +51,7 @@ export const encodeCrawl = (crawl: Crawl) => {
 };
 
 /** Finds a crawl code in pasted text or a link, e.g. a whole message */
-export const findCrawlCode = (text: string) => text.match(/SC1\.[A-Za-z0-9_-]+/)?.[0] ?? null;
+export const findCrawlCode = (text: string): string | null => text.match(/SC1\.[A-Za-z0-9_-]+/)?.[0] ?? null;
 
 /**
  * The crawl a code describes, ready to start. Which pubs are new depends
@@ -98,7 +98,7 @@ export const decodeCrawl = (text: string, locations: PubLocation[], visitedIds: 
 };
 
 /** The message sent to friends: what the crawl is and how to join it */
-export const crawlShareText = (crawl: Crawl) => {
+export const crawlShareText = (crawl: Crawl): string => {
   const code = encodeCrawl(crawl);
   return [
     `🍺 Join my Spoons crawl on ${formatDate(crawl.date)}: ${plural(crawl.stops.length, 'pub')} from ${crawl.startLabel}, setting off at ${formatTime(crawlStartTime(crawl))}.${crawl.treasureHunt ? ' It’s a treasure hunt!' : ''}`,

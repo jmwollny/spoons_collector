@@ -36,7 +36,7 @@ export const Visits = ({
   onSortChange,
   filterKey,
   userPosition,
-}: VisitsProps) => {
+}: VisitsProps): React.JSX.Element => {
   // Miles from the user to each pub, once their position is known
   const distances = useMemo(() => {
     if (!userPosition) {

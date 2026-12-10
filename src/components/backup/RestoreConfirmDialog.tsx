@@ -16,7 +16,7 @@ export const RestoreConfirmDialog = ({
   currentCount,
   onConfirm,
   onCancel,
-}: RestoreConfirmDialogProps) => (
+}: RestoreConfirmDialogProps): React.JSX.Element => (
   <ConfirmDialog
     title="Restore visits?"
     message={

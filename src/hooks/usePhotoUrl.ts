@@ -5,7 +5,7 @@ import { loadPhotoUrl } from '../photos';
  * A URL for a visit's photo, once loaded; null without one. Releases the
  * URL again when no longer needed.
  */
-export const usePhotoUrl = (visitId: string | null, hasPhoto: boolean | undefined) => {
+export const usePhotoUrl = (visitId: string | null, hasPhoto: boolean | undefined): string | null => {
   const [url, setUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export const usePhotoUrl = (visitId: string | null, hasPhoto: boolean | undefine
         setUrl(photoUrl);
       }
     });
-    return () => {
+    return (): void => {
       cancelled = true;
       if (loaded?.startsWith('blob:')) URL.revokeObjectURL(loaded);
     };

@@ -34,10 +34,27 @@ const blankForm = (): VisitFormState => ({
 });
 
 // Leaves out empty text, so visits without notes don't carry empty fields
-const textOrUndefined = (text: string) => text.trim() || undefined;
+const textOrUndefined = (text: string): string | undefined => text.trim() || undefined;
+
+export type UseVisitEditorResult = {
+  isOpen: boolean;
+  isEditing: boolean;
+  editingVisit: VisitEntry | null;
+  form: VisitFormState;
+  setForm: React.Dispatch<React.SetStateAction<VisitFormState>>;
+  setRating: (rating: number) => void;
+  choosePhoto: (blob: Blob) => void;
+  removePhoto: () => void;
+  isSaving: boolean;
+  saveError: string | null;
+  openAdd: () => void;
+  openEdit: (visit: VisitEntry) => void;
+  close: () => void;
+  submit: (event: React.SubmitEvent<HTMLFormElement>) => Promise<void>;
+};
 
 /** The Add visit / Edit visit form */
-export const useVisitEditor = (selectedId: number, visitsApi: VisitsApi) => {
+export const useVisitEditor = (selectedId: number, visitsApi: VisitsApi): UseVisitEditorResult => {
   const [isOpen, setIsOpen] = useState(false);
   const [form, setForm] = useState<VisitFormState>(blankForm);
   // The visit being edited, or null when adding a new one
@@ -45,11 +62,11 @@ export const useVisitEditor = (selectedId: number, visitsApi: VisitsApi) => {
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  const releasePreview = (photo: PhotoDraft) => {
+  const releasePreview = (photo: PhotoDraft): void => {
     if (photo.kind === 'new') URL.revokeObjectURL(photo.previewUrl);
   };
 
-  const openAdd = () => {
+  const openAdd = (): void => {
     setEditing(null);
     setForm(blankForm());
     setSaveError(null);
@@ -57,7 +74,7 @@ export const useVisitEditor = (selectedId: number, visitsApi: VisitsApi) => {
   };
 
   // Opens the form filled in with one of the selected pub's visits
-  const openEdit = (visit: VisitEntry) => {
+  const openEdit = (visit: VisitEntry): void => {
     setEditing(visit);
     setForm({
       date: visit.date,
@@ -71,7 +88,7 @@ export const useVisitEditor = (selectedId: number, visitsApi: VisitsApi) => {
     setIsOpen(true);
   };
 
-  const close = () => {
+  const close = (): void => {
     releasePreview(form.photo);
     setIsOpen(false);
     setEditing(null);
@@ -79,12 +96,12 @@ export const useVisitEditor = (selectedId: number, visitsApi: VisitsApi) => {
   };
 
   /** A photo chosen or taken for this visit */
-  const choosePhoto = (blob: Blob) => {
+  const choosePhoto = (blob: Blob): void => {
     releasePreview(form.photo);
     setForm((current) => ({ ...current, photo: { kind: 'new', blob, previewUrl: URL.createObjectURL(blob) } }));
   };
 
-  const removePhoto = () => {
+  const removePhoto = (): void => {
     releasePreview(form.photo);
     setForm((current) => ({
       ...current,
@@ -92,7 +109,7 @@ export const useVisitEditor = (selectedId: number, visitsApi: VisitsApi) => {
     }));
   };
 
-  const submit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+  const submit = async (event: React.SubmitEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
     if (!selectedId || !form.date || isSaving) {
       return;
@@ -130,7 +147,7 @@ export const useVisitEditor = (selectedId: number, visitsApi: VisitsApi) => {
     }
   };
 
-  const setRating = (rating: number) => setForm((current) => ({ ...current, rating }));
+  const setRating = (rating: number): void => setForm((current) => ({ ...current, rating }));
 
   return {
     isOpen,

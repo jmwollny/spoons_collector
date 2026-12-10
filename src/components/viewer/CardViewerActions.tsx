@@ -15,7 +15,7 @@ export const CardViewerActions = ({
   visitCount,
   onShowVisits,
   onAddVisit,
-}: CardViewerActionsProps) => (
+}: CardViewerActionsProps): React.JSX.Element => (
   <div className="card-viewer-actions">
     <button type="button" className="card-viewer-button" onClick={onFlip}>
       {flipped ? '↺ Front' : '↻ History'}

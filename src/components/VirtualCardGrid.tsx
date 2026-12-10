@@ -29,13 +29,13 @@ type VirtualCardGridProps<T> = {
  * side), so a list of hundreds of cards stays quick, especially on phones.
  * Rows are measured as they're drawn, so cards can be any height.
  */
-export function VirtualCardGrid<T>(props: VirtualCardGridProps<T>) {
+export function VirtualCardGrid<T>(props: VirtualCardGridProps<T>): React.JSX.Element {
   const scrollsWithPage = useMediaQuery(props.pageScrollQuery);
   // Separate components, as the two kinds of scrolling need different hooks
   return scrollsWithPage ? <PageScrollGrid {...props} /> : <BoxScrollGrid {...props} />;
 }
 
-const toRows = <T,>(items: T[], columns: number) => {
+const toRows = <T,>(items: T[], columns: number): T[][] => {
   const rows: T[][] = [];
   for (let index = 0; index < items.length; index += columns) {
     rows.push(items.slice(index, index + columns));
@@ -53,7 +53,7 @@ function BoxScrollGrid<T>({
   estimatedRowHeight,
   className = '',
   scrollResetKey,
-}: VirtualCardGridProps<T>) {
+}: VirtualCardGridProps<T>): React.JSX.Element {
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
@@ -84,7 +84,7 @@ function PageScrollGrid<T>({
   renderItem,
   estimatedRowHeight,
   className = '',
-}: VirtualCardGridProps<T>) {
+}: VirtualCardGridProps<T>): React.JSX.Element {
   const listRef = useRef<HTMLDivElement>(null);
   // How far down the page the grid starts
   const pageOffset = usePageOffset(listRef);
@@ -122,7 +122,7 @@ type RowsProps<T> = {
 };
 
 /** The rows on screen, each placed where it would be in the full list */
-function Rows<T>({ virtualizer, rows, columns, offset, getKey, renderItem }: RowsProps<T>) {
+function Rows<T>({ virtualizer, rows, columns, offset, getKey, renderItem }: RowsProps<T>): React.JSX.Element {
   return (
     <div className="virtual-grid" style={{ height: virtualizer.getTotalSize() }}>
       {virtualizer.getVirtualItems().map((virtualRow) => (

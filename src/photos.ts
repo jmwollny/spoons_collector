@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core';
-import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Directory, Filesystem, type WriteFileResult } from '@capacitor/filesystem';
 import { base64ToBlob, blobToBase64 } from './files';
 
 /**
@@ -14,19 +14,21 @@ import { base64ToBlob, blobToBase64 } from './files';
 const MAX_SIDE = 1280;
 const JPEG_QUALITY = 0.8;
 
-const filePath = (visitId: string) => `photos/${visitId}.jpg`;
+const filePath = (visitId: string): string => `photos/${visitId}.jpg`;
 
 // ---- Browser: IndexedDB ----
 
 const DB_NAME = 'spoons-collector-photos';
 const STORE = 'photos';
 
-const openDb = () =>
+const openDb = (): Promise<IDBDatabase> =>
   new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, 1);
-    request.onupgradeneeded = () => request.result.createObjectStore(STORE);
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    request.onupgradeneeded = (): void => {
+      request.result.createObjectStore(STORE);
+    };
+    request.onsuccess = (): void => resolve(request.result);
+    request.onerror = (): void => reject(request.error);
   });
 
 const withStore = async <T,>(
@@ -37,8 +39,8 @@ const withStore = async <T,>(
   try {
     return await new Promise<T>((resolve, reject) => {
       const request = use(db.transaction(STORE, mode).objectStore(STORE));
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
+      request.onsuccess = (): void => resolve(request.result);
+      request.onerror = (): void => reject(request.error);
     });
   } finally {
     db.close();
@@ -47,11 +49,11 @@ const withStore = async <T,>(
 
 // ---- The store ----
 
-const writeFile = (visitId: string, base64: string) =>
+const writeFile = (visitId: string, base64: string): Promise<WriteFileResult> =>
   Filesystem.writeFile({ path: filePath(visitId), data: base64, directory: Directory.Data, recursive: true });
 
 /** Saves a visit's photo, replacing any it had */
-export const savePhoto = async (visitId: string, photo: Blob) => {
+export const savePhoto = async (visitId: string, photo: Blob): Promise<void> => {
   if (Capacitor.isNativePlatform()) {
     await writeFile(visitId, await blobToBase64(photo));
   } else {
@@ -60,7 +62,7 @@ export const savePhoto = async (visitId: string, photo: Blob) => {
 };
 
 /** Saves a photo from a backup, given as base64 JPEG */
-export const restorePhoto = async (visitId: string, base64: string) => {
+export const restorePhoto = async (visitId: string, base64: string): Promise<void> => {
   if (Capacitor.isNativePlatform()) {
     await writeFile(visitId, base64);
   } else {
@@ -83,7 +85,7 @@ export const readPhotoBase64 = async (visitId: string): Promise<string | null> =
 };
 
 /** Whether a visit's photo is on this device */
-export const hasStoredPhoto = async (visitId: string) => {
+export const hasStoredPhoto = async (visitId: string): Promise<boolean> => {
   try {
     if (Capacitor.isNativePlatform()) {
       await Filesystem.stat({ path: filePath(visitId), directory: Directory.Data });
@@ -112,7 +114,7 @@ export const loadPhotoUrl = async (visitId: string): Promise<string | null> => {
 };
 
 /** Deletes a visit's photo, if it has one */
-export const deletePhoto = async (visitId: string) => {
+export const deletePhoto = async (visitId: string): Promise<void> => {
   try {
     if (Capacitor.isNativePlatform()) {
       await Filesystem.deleteFile({ path: filePath(visitId), directory: Directory.Data });
@@ -124,8 +126,13 @@ export const deletePhoto = async (visitId: string) => {
   }
 };
 
+export type FitWithinResult = {
+  width: number;
+  height: number;
+};
+
 /** The size a photo is shrunk to: no side longer than MAX_SIDE */
-export const fitWithin = (width: number, height: number, maxSide = MAX_SIDE) => {
+export const fitWithin = (width: number, height: number, maxSide = MAX_SIDE): FitWithinResult => {
   const scale = Math.min(1, maxSide / Math.max(width, height));
   return { width: Math.round(width * scale), height: Math.round(height * scale) };
 };

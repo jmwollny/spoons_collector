@@ -1,7 +1,7 @@
 import type { SpoonCardProps } from '../SpoonCard';
 
 /** The card's classes: rarity, size and state, for SpoonCard.css */
-export const spoonCardClassName = (props: SpoonCardProps) =>
+export const spoonCardClassName = (props: SpoonCardProps): string =>
   [
     'spoon-card',
     `rarity-${props.rarity.toLowerCase()}`,

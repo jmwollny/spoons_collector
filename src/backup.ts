@@ -99,12 +99,17 @@ export const parseBackup = (text: string): Backup => {
   };
 };
 
+export type MergeVisitsResult = {
+  visits: VisitEntry[];
+  addedCount: number;
+};
+
 /**
  * Adds the backed-up visits to the current ones. A visit already present
  * (same id) is kept as it is, so restoring the same file twice changes nothing.
  * The result is newest first, which is the order the app expects.
  */
-export const mergeVisits = (current: VisitEntry[], restored: VisitEntry[]) => {
+export const mergeVisits = (current: VisitEntry[], restored: VisitEntry[]): MergeVisitsResult => {
   const knownIds = new Set(current.map((visit) => visit.id));
   const added = restored.filter((visit) => !knownIds.has(visit.id));
   const visits = [...current, ...added].sort((a, b) => b.date.localeCompare(a.date));
@@ -123,7 +128,7 @@ export const collectPhotos = async (visits: VisitEntry[]): Promise<BackupPhotos>
   return photos;
 };
 
-const backupFileName = (date: string) => `spoons-collector-backup-${date}.json`;
+const backupFileName = (date: string): string => `spoons-collector-backup-${date}.json`;
 
 /**
  * Saves the visits, and the crawl under way, as a backup file: a download

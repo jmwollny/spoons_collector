@@ -3,12 +3,17 @@ import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { findCrawlCode } from '../crawlShare';
 
+export type UseIncomingCrawlResult = {
+  code: string | null;
+  clear: () => void;
+};
+
 /**
  * A crawl code arriving from outside the app: a shared link opening the
  * Android app (spoonscollector://crawl/…), or ?crawl=… on the web page.
  * The app asks before joining it.
  */
-export const useIncomingCrawl = () => {
+export const useIncomingCrawl = (): UseIncomingCrawlResult => {
   const [code, setCode] = useState<string | null>(() =>
     findCrawlCode(new URLSearchParams(window.location.search).get('crawl') ?? ''),
   );
@@ -19,12 +24,12 @@ export const useIncomingCrawl = () => {
       const found = findCrawlCode(decodeURIComponent(url));
       if (found) setCode(found);
     });
-    return () => {
+    return (): void => {
       void listener.then((handle) => handle.remove());
     };
   }, []);
 
-  const clear = () => {
+  const clear = (): void => {
     setCode(null);
     // Don't offer the same crawl again on reload
     const url = new URL(window.location.href);

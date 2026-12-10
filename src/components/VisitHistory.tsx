@@ -14,7 +14,7 @@ type VisitHistoryProps = {
 };
 
 /** Every visit to one pub, each with its own Edit and Delete */
-export const VisitHistory = ({ pubName, visits, onAdd, onEdit, onDelete, onClose }: VisitHistoryProps) => (
+export const VisitHistory = ({ pubName, visits, onAdd, onEdit, onDelete, onClose }: VisitHistoryProps): React.JSX.Element => (
   <Modal title={`Visits to ${pubName}`} onClose={onClose} className="visit-history">
     <ul className="visit-history-list">
       {visits.map((visit) => (

@@ -10,12 +10,12 @@ type JoinCrawlProps = {
 };
 
 /** Joins a crawl a friend shared, from its code or the whole message */
-export const JoinCrawl = ({ locations, visitedIds, onJoin }: JoinCrawlProps) => {
+export const JoinCrawl = ({ locations, visitedIds, onJoin }: JoinCrawlProps): React.JSX.Element => {
   const fieldId = useId();
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const join = () => {
+  const join = (): void => {
     try {
       // Following the streets only sends the pubs' locations
       onJoin({ ...decodeCrawl(text, locations, visitedIds), followStreets: true });

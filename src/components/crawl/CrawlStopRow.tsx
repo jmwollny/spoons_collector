@@ -40,7 +40,7 @@ export const CrawlStopRow = ({
   onSelect,
   onCheckIn,
   onReveal,
-}: CrawlStopRowProps) => {
+}: CrawlStopRowProps): React.JSX.Element => {
   // A shareable build loads the history for the clue (and keeps it, so the
   // clue still works offline once the hunt is under way)
   const history = usePubHistory(pub, isHidden);

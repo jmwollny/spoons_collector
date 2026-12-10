@@ -72,13 +72,13 @@ export const CrawlPanel = ({
   onBrowse,
   onBackToCrawl,
   unlockedNow,
-}: CrawlPanelProps) => {
+}: CrawlPanelProps): React.JSX.Element => {
   const summary = summariseCrawl(crawl, indexedVisits, unlockedNow);
   const score = crawlScore(crawl, summary.doneIds, pubsById);
   const stopCount = crawl.stops.length;
   const [shareStatus, setShareStatus] = useState<string | null>(null);
 
-  const share = async () => {
+  const share = async (): Promise<void> => {
     setShareStatus(null);
     try {
       const result = await shareText(crawlShareText(crawl), 'Join my Spoons crawl');

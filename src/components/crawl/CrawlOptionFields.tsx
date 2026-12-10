@@ -21,13 +21,13 @@ type CrawlOptionFieldsProps = {
 const STAY_OPTIONS = [45, 60, 90, 120];
 
 /** e.g. 45 → "45 min", 60 → "1 hour", 90 → "1.5 hours" */
-const stayLabel = (minutes: number) =>
+const stayLabel = (minutes: number): string =>
   minutes < 60 ? `${minutes} min` : `${minutes / 60} hour${minutes > 60 ? 's' : ''}`;
 
 const STOP_COUNTS = Array.from({ length: MAX_STOPS - MIN_STOPS + 1 }, (_, index) => MIN_STOPS + index);
 
 /** How many pubs, which ones, how to get around, and timings */
-export const CrawlOptionFields = ({ values, onChange }: CrawlOptionFieldsProps) => (
+export const CrawlOptionFields = ({ values, onChange }: CrawlOptionFieldsProps): React.JSX.Element => (
   <div className="crawl-form-grid">
     <label>
       Pubs

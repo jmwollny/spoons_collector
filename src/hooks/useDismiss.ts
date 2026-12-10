@@ -9,14 +9,14 @@ import { App } from '@capacitor/app';
 const stack: Array<{ current: () => void }> = [];
 let listening = false;
 
-const closeTop = () => {
+const closeTop = (): boolean => {
   const top = stack[stack.length - 1];
   if (!top) return false;
   top.current();
   return true;
 };
 
-const listen = () => {
+const listen = (): void => {
   if (listening) return;
   listening = true;
 
@@ -46,7 +46,7 @@ const listen = () => {
  * (to close whatever is open) instead of leaving the app. When several
  * things are open, they close the one opened last.
  */
-export const useDismiss = (onDismiss: () => void, active = true) => {
+export const useDismiss = (onDismiss: () => void, active = true): void => {
   const handler = useRef(onDismiss);
   useEffect(() => {
     handler.current = onDismiss;
@@ -57,7 +57,7 @@ export const useDismiss = (onDismiss: () => void, active = true) => {
     listen();
     const entry = handler;
     stack.push(entry);
-    return () => {
+    return (): void => {
       const index = stack.lastIndexOf(entry);
       if (index !== -1) stack.splice(index, 1);
     };

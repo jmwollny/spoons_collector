@@ -18,7 +18,7 @@ export const CrawlCompleteSummary = ({
   score,
   newAchievements,
   onFinish,
-}: CrawlCompleteSummaryProps) => (
+}: CrawlCompleteSummaryProps): React.JSX.Element => (
   <div className="crawl-complete" role="status">
     <p className="crawl-complete-title">🎉 Crawl complete! {score} points</p>
     <dl className="crawl-complete-stats">

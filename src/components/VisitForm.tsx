@@ -42,11 +42,11 @@ export const VisitForm = ({
   isSaving = false,
   error = null,
   maxDate,
-}: VisitFormProps) => {
+}: VisitFormProps): React.JSX.Element => {
   const [hasMatchingPub, setHasMatchingPub] = useState(true);
-  const setText = (field: 'drink' | 'company' | 'notes') => (
+  const setText = (field: 'drink' | 'company' | 'notes'): (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void => (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => {
+  ): void => {
     const { value } = event.target;
     setForm((current) => ({ ...current, [field]: value }));
   };

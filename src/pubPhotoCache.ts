@@ -19,7 +19,7 @@ const MAX_DOWNLOADS = 2;
 
 type CachedPub = Pick<PubLocation, 'id' | 'imgType' | 'imgUrl'>;
 
-const fileName = (pub: CachedPub) => `${pub.id}.${pub.imgType === 'png' ? 'png' : 'jpg'}`;
+const fileName = (pub: CachedPub): string => `${pub.id}.${pub.imgType === 'png' ? 'png' : 'jpg'}`;
 
 // The photos saved, by file name, once the folder has been read
 let saved: Set<string> | null = null;
@@ -30,8 +30,8 @@ const downloading = new Set<string>();
 const queue: CachedPub[] = [];
 
 /** Reads which photos are saved; once */
-const load = () => {
-  loading ??= (async () => {
+const load = (): Promise<void> => {
+  loading ??= (async (): Promise<void> => {
     try {
       folderUri = (await Filesystem.getUri({ path: FOLDER, directory: Directory.Cache })).uri;
       const { files } = await Filesystem.readdir({ path: FOLDER, directory: Directory.Cache });
@@ -49,7 +49,7 @@ const load = () => {
 export const cachedPubPhotoUrl = (pub: CachedPub): string | null =>
   folderUri && saved?.has(fileName(pub)) ? Capacitor.convertFileSrc(`${folderUri}/${fileName(pub)}`) : null;
 
-const download = async (pub: CachedPub) => {
+const download = async (pub: CachedPub): Promise<void> => {
   const name = fileName(pub);
   try {
     const response = await fetch(pub.imgUrl!);
@@ -71,7 +71,7 @@ const download = async (pub: CachedPub) => {
 };
 
 /** Saves the pub's photo on the phone, if it isn't already */
-export const keepPubPhoto = async (pub: CachedPub) => {
+export const keepPubPhoto = async (pub: CachedPub): Promise<void> => {
   if (!pub.imgUrl) return;
   await load();
   const name = fileName(pub);
@@ -85,17 +85,17 @@ export const keepPubPhoto = async (pub: CachedPub) => {
 };
 
 /** Calls back once the saved photos are known; returns an unsubscribe */
-export const subscribeToPubPhotos = (listener: () => void) => {
+export const subscribeToPubPhotos = (listener: () => void): () => boolean => {
   listeners.add(listener);
   void load();
-  return () => listeners.delete(listener);
+  return (): boolean => listeners.delete(listener);
 };
 
 /** Changes once the saved photos are known */
-export const pubPhotosVersion = () => (saved ? 1 : 0);
+export const pubPhotosVersion = (): 1 | 0 => (saved ? 1 : 0);
 
 /** For tests: forgets what's saved */
-export const resetPubPhotoCache = () => {
+export const resetPubPhotoCache = (): void => {
   saved = null;
   folderUri = null;
   loading = null;

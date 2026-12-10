@@ -16,7 +16,7 @@ type MapPubCardProps = {
  * The selected pub's card in the corner of the map, with Previous and Next
  * under it. Hidden on phones, where the pub sheet shows instead.
  */
-export const MapPubCard = ({ pub, stats, trail, onOpen }: MapPubCardProps) => {
+export const MapPubCard = ({ pub, stats, trail, onOpen }: MapPubCardProps): React.JSX.Element => {
   const photoUrl = usePubPhotoUrl(pub);
   return (
     <>

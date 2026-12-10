@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState, type RefObject } from 'react';
 
 /** The width of an element's content, updating as it changes */
-export const useContentWidth = (ref: RefObject<HTMLElement | null>) => {
+export const useContentWidth = (ref: RefObject<HTMLElement | null>): number => {
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
     const element = ref.current;
@@ -9,7 +9,7 @@ export const useContentWidth = (ref: RefObject<HTMLElement | null>) => {
     const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
     observer.observe(element);
     setWidth(element.clientWidth);
-    return () => observer.disconnect();
+    return (): void => observer.disconnect();
   }, [ref]);
   return width;
 };
@@ -18,10 +18,10 @@ export const useContentWidth = (ref: RefObject<HTMLElement | null>) => {
  * How far down the page an element starts, kept up to date as what's above
  * it changes height (watching the page's size)
  */
-export const usePageOffset = (ref: RefObject<HTMLElement | null>) => {
+export const usePageOffset = (ref: RefObject<HTMLElement | null>): number => {
   const [offset, setOffset] = useState(0);
   useLayoutEffect(() => {
-    const update = () => {
+    const update = (): void => {
       if (ref.current) {
         setOffset(Math.round(ref.current.getBoundingClientRect().top + window.scrollY));
       }
@@ -29,7 +29,7 @@ export const usePageOffset = (ref: RefObject<HTMLElement | null>) => {
     update();
     const observer = new ResizeObserver(update);
     observer.observe(document.body);
-    return () => observer.disconnect();
+    return (): void => observer.disconnect();
   }, [ref]);
   return offset;
 };

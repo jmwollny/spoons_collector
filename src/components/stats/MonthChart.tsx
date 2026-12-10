@@ -8,11 +8,11 @@ import { plural } from '../../utils';
  * on hover or keyboard focus. A table gives the same numbers to screen
  * readers.
  */
-export const MonthChart = ({ months }: { months: MonthCount[] }) => {
+export const MonthChart = ({ months }: { months: MonthCount[] }): React.JSX.Element => {
   const [active, setActive] = useState<number | null>(null);
   const most = Math.max(0, ...months.map((month) => month.visits));
   const peak = most > 0 ? months.findIndex((month) => month.visits === most) : -1;
-  const describe = (month: MonthCount) =>
+  const describe = (month: MonthCount): string =>
     `${month.label} ${month.year}: ${plural(month.visits, 'visit')}, ${plural(month.newPubs, 'new pub')}`;
 
   return (

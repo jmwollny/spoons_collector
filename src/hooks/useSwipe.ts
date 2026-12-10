@@ -16,6 +16,11 @@ type SwipeOptions = {
   ignoreVerticalWithin?: string;
 };
 
+export type UseSwipeResult = {
+  touchHandlers: { onTouchStart: (event: React.TouchEvent) => void; onTouchEnd: (event: React.TouchEvent) => void };
+  wasSwipe: () => boolean;
+};
+
 /**
  * Swipe gestures on an element: spread the returned touch handlers onto
  * it. A swipe is mostly sideways or mostly up/down, whichever is greater.
@@ -23,11 +28,11 @@ type SwipeOptions = {
  * `wasSwipe()` tells a click handler whether the tap it's handling ended a
  * swipe, so a swipe doesn't also count as a tap.
  */
-export const useSwipe = (handlers: SwipeHandlers, options: SwipeOptions) => {
+export const useSwipe = (handlers: SwipeHandlers, options: SwipeOptions): UseSwipeResult => {
   const start = useRef<{ x: number; y: number; ignoreVertical: boolean } | null>(null);
   const swiped = useRef(false);
 
-  const onTouchStart = (event: React.TouchEvent) => {
+  const onTouchStart = (event: React.TouchEvent): void => {
     const touch = event.touches[0];
     const target = event.target as HTMLElement;
     swiped.current = false;
@@ -40,7 +45,7 @@ export const useSwipe = (handlers: SwipeHandlers, options: SwipeOptions) => {
     };
   };
 
-  const onTouchEnd = (event: React.TouchEvent) => {
+  const onTouchEnd = (event: React.TouchEvent): void => {
     const from = start.current;
     start.current = null;
     if (!from) return;
@@ -62,7 +67,7 @@ export const useSwipe = (handlers: SwipeHandlers, options: SwipeOptions) => {
   };
 
   /** Whether the tap being handled ended a swipe (and resets the flag) */
-  const wasSwipe = () => {
+  const wasSwipe = (): boolean => {
     const result = swiped.current;
     swiped.current = false;
     return result;

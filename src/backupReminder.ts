@@ -21,7 +21,7 @@ export const REMIND_FIRST_AT_VISITS = 3;
 export const SNOOZE_DAYS = 7;
 
 /** A short fingerprint of the visits, which changes if any visit does */
-export const visitsSignature = (visits: VisitEntry[]) => {
+export const visitsSignature = (visits: VisitEntry[]): string => {
   const text = JSON.stringify(
     [...visits]
       .sort((a, b) => a.id.localeCompare(b.id))
@@ -37,11 +37,11 @@ export const visitsSignature = (visits: VisitEntry[]) => {
 };
 
 /** Whole days from one YYYY-MM-DD date to another */
-export const daysBetween = (from: string, to: string) =>
+export const daysBetween = (from: string, to: string): number =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 
 /** YYYY-MM-DD a number of days after a date */
-export const addDays = (date: string, days: number) =>
+export const addDays = (date: string, days: number): string =>
   new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
 export type BackupRecord = {
@@ -62,7 +62,7 @@ export const isBackupReminderDue = (
   record: BackupRecord,
   today: string,
   snoozedUntil: string | null,
-) => {
+): boolean => {
   if (visits.length === 0) return false;
   if (snoozedUntil && today < snoozedUntil) return false;
   if (record.signature !== null && record.signature === visitsSignature(visits)) return false;
@@ -70,7 +70,7 @@ export const isBackupReminderDue = (
   return daysBetween(record.date, today) >= REMIND_AFTER_DAYS;
 };
 
-const read = (key: string) => {
+const read = (key: string): string | null => {
   try {
     return window.localStorage.getItem(key);
   } catch {
@@ -78,12 +78,21 @@ const read = (key: string) => {
   }
 };
 
-const write = (key: string, value: string) => {
+const write = (key: string, value: string): void => {
   try {
     window.localStorage.setItem(key, value);
   } catch {
     // Only the reminder is affected
   }
+};
+
+export type UseBackupResult = {
+  lastBackup: string | null;
+  backUp: () => Promise<boolean>;
+  isReminderDue: boolean;
+  snooze: () => void;
+  includePhotos: boolean;
+  toggleIncludePhotos: () => void;
 };
 
 /**
@@ -95,7 +104,7 @@ export const useBackup = (
   crawl: Crawl | null,
   today: string,
   crawlHistory: CompletedCrawl[] = [],
-) => {
+): UseBackupResult => {
   const [record, setRecord] = useState<BackupRecord>(() => ({
     date: read(lastBackupKey),
     signature: read(lastBackupSignatureKey),
@@ -103,13 +112,13 @@ export const useBackup = (
   const [snoozedUntil, setSnoozedUntil] = useState(() => read(snoozeKey));
   const [includePhotos, setIncludePhotos] = useState(() => read(includePhotosKey) !== 'off');
 
-  const toggleIncludePhotos = () => {
+  const toggleIncludePhotos = (): void => {
     write(includePhotosKey, includePhotos ? 'off' : 'on');
     setIncludePhotos(!includePhotos);
   };
 
   /** @returns false if the user closed the share sheet without saving */
-  const backUp = async () => {
+  const backUp = async (): Promise<boolean> => {
     const photos = includePhotos ? await collectPhotos(visits) : {};
     const saved = await exportBackup(visits, crawl, today, crawlHistory, photos);
     if (saved) {
@@ -121,7 +130,7 @@ export const useBackup = (
     return saved;
   };
 
-  const snooze = () => {
+  const snooze = (): void => {
     const until = addDays(today, SNOOZE_DAYS);
     write(snoozeKey, until);
     setSnoozedUntil(until);
