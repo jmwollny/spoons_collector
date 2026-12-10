@@ -38,6 +38,15 @@ describe('useArrival', () => {
     expect(hook.result.current).toBeNull();
   });
 
+  it("isn't put off by an inaccurate reading while waiting, as indoors", () => {
+    const hook = renderArrival(atPub1);
+    act(() => vi.advanceTimersByTime(10_000));
+    // GPS drifting indoors: far off, but too inaccurate to count
+    hook.rerender({ position: { ...awayFromBoth, accuracy: 300 } });
+    act(() => vi.advanceTimersByTime(DWELL_MS));
+    expect(hook.result.current).toBe(1);
+  });
+
   it('ignores readings too inaccurate to trust', () => {
     const hook = renderArrival({ ...atPub1, accuracy: 300 });
     act(() => vi.advanceTimersByTime(DWELL_MS * 2));

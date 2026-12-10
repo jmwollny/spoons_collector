@@ -150,18 +150,22 @@ export const useArrival = (position: LivePosition | null, locations: PubLocation
   // The pub the user is near, and since when
   const [candidate, setCandidate] = useState<{ pubId: number; since: number } | null>(null);
   const [arrivedPubId, setArrivedPubId] = useState<number | null>(null);
-  const latest = useRef(position);
+  // The latest reading accurate enough to trust, for the dwell timer
+  const latest = useRef<LivePosition | null>(null);
 
   useEffect(() => {
-    latest.current = position;
     if (!position) {
+      latest.current = null;
       setCandidate(null);
       setArrivedPubId(null);
       return;
     }
+    // Ignored altogether: not even the dwell timer looks at it, or a reading
+    // drifting off indoors would stop the user arriving at all
     if (position.accuracy > MAX_ACCURACY_METRES) {
       return;
     }
+    latest.current = position;
 
     // Left the pub they were at?
     setArrivedPubId((current) => {
