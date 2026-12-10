@@ -35,6 +35,15 @@ describe('StatsPanel', () => {
     expect(screen.queryByRole('button', { name: /Year in Spoons/ })).not.toBeInTheDocument();
   });
 
+  it('leaves out facts it has nothing for, and the year picker with only one year', async () => {
+    // One pub, visited once: no favourite worth naming, nothing far flung
+    render(<StatsPanel visits={[makeVisit(1, '2026-11-02', { rating: -1 })]} pubsById={samplePubsById} today="2026-11-15" />);
+    expect(screen.queryByText('Furthest flung', { selector: 'dt' })).not.toBeInTheDocument();
+    expect(fact('Average')).toHaveTextContent('–');
+    await userEvent.click(screen.getByRole('button', { name: 'Year in Spoons' }));
+    expect(screen.queryByRole('combobox', { name: 'Year' })).not.toBeInTheDocument();
+  });
+
   it('shows the headline numbers', () => {
     render(<StatsPanel visits={visits} pubsById={samplePubsById} today="2026-11-15" />);
     expect(fact('Visits')).toHaveTextContent('4');

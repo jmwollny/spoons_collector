@@ -70,6 +70,16 @@ describe('MapCamera', () => {
     );
   });
 
+  it("doesn't fit the user and pub again when the user then picks another pub", () => {
+    // The same position object, as App keeps it in state
+    const userPosition = { lat: 53.9, lon: -1.6 };
+    const { rerender } = render(camera({ selected: { lat: 53.8, lon: -1.5 } }));
+    rerender(camera({ selected: { lat: 53.8, lon: -1.5 }, userPosition }));
+    vi.mocked(fakeMap.fitBounds).mockClear();
+    rerender(camera({ selected: { lat: 54.0, lon: -1.2 }, userPosition }));
+    expect(fakeMap.fitBounds).not.toHaveBeenCalled();
+  });
+
   it('turns wheel zoom on only while the map fills the screen', () => {
     const { rerender } = render(camera());
     expect(fakeMap.scrollWheelZoom.disable).toHaveBeenCalled();

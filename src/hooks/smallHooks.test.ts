@@ -86,6 +86,37 @@ describe('useDismiss', () => {
     expect(second).toHaveBeenCalledOnce();
     expect(first).not.toHaveBeenCalled();
   });
+
+  it('closes only the most recently opened, then the one beneath it', () => {
+    // e.g. the full-screen map, then a dialog over it
+    const map = vi.fn();
+    const dialog = vi.fn();
+    const mapHook = renderHook(() => useDismiss(map));
+    const dialogHook = renderHook(() => useDismiss(dialog));
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(dialog).toHaveBeenCalledOnce();
+    expect(map).not.toHaveBeenCalled();
+    // The dialog closes, so Escape now reaches the map
+    dialogHook.unmount();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(map).toHaveBeenCalledOnce();
+    mapHook.unmount();
+  });
+
+  it('keeps the rest in order when one in the middle closes', () => {
+    const bottom = vi.fn();
+    const middle = vi.fn();
+    const top = vi.fn();
+    const hooks = [bottom, middle, top].map((handler) => renderHook(() => useDismiss(handler)));
+    hooks[1].unmount();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(top).toHaveBeenCalledOnce();
+    hooks[2].unmount();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(bottom).toHaveBeenCalledOnce();
+    expect(middle).not.toHaveBeenCalled();
+    hooks[0].unmount();
+  });
 });
 
 describe('element measurements', () => {
