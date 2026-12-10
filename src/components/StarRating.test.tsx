@@ -1,15 +1,31 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import StarRating from './StarRating';
 import StarIcon from './StarIcon';
 
-const stars = () => screen.getAllByRole('button', { name: /Rate \d out of 3/ });
+const group = () => screen.getByRole('group', { name: /^Rating:/ });
+const stars = () => within(group()).getAllByRole('button');
+const lit = () => stars().map((star) => star.querySelector('path')!.classList.contains('rated'));
 
 describe('StarRating', () => {
   it('shows a star per point, lighting those up to the rating', () => {
     render(<StarRating maxRating={3} rating={1} onClicked={vi.fn()} />);
-    expect(stars().map((star) => star.getAttribute('aria-pressed'))).toEqual(['true', 'true', 'false']);
+    expect(lit()).toEqual([true, true, false]);
+  });
+
+  it('says the rating, and what each star does, to screen readers', () => {
+    const { rerender } = render(<StarRating maxRating={3} rating={1} onClicked={vi.fn()} />);
+    expect(screen.getByRole('group', { name: 'Rating: 2 out of 3' })).toBeInTheDocument();
+    expect(stars().map((star) => star.getAttribute('aria-label'))).toEqual([
+      'Rate 1 out of 3',
+      'Rate 2 out of 3',
+      'Rate 3 out of 3',
+    ]);
+    // Real buttons, each saying what it does rather than "pressed"
+    expect(stars().every((star) => star.tagName === 'BUTTON' && !star.hasAttribute('aria-pressed'))).toBe(true);
+    rerender(<StarRating maxRating={3} rating={-1} onClicked={vi.fn()} />);
+    expect(screen.getByRole('group', { name: 'Rating: not rated' })).toBeInTheDocument();
   });
 
   it('rates up to the star clicked', async () => {
@@ -22,7 +38,7 @@ describe('StarRating', () => {
   it('clears the rating when the only lit star is clicked again', async () => {
     const onClicked = vi.fn();
     render(<StarRating maxRating={3} rating={0} onClicked={onClicked} />);
-    await userEvent.click(stars()[0]);
+    await userEvent.click(screen.getByRole('button', { name: 'Clear the rating' }));
     expect(onClicked).toHaveBeenCalledWith(-1);
   });
 
@@ -41,7 +57,7 @@ describe('StarRating', () => {
   it('follows the rating it is given', () => {
     const { rerender } = render(<StarRating maxRating={3} rating={0} onClicked={vi.fn()} />);
     rerender(<StarRating maxRating={3} rating={2} onClicked={vi.fn()} />);
-    expect(stars().every((star) => star.getAttribute('aria-pressed') === 'true')).toBe(true);
+    expect(lit()).toEqual([true, true, true]);
   });
 
   it('as a display, reads as one image and ignores clicks', async () => {

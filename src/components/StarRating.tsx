@@ -16,9 +16,12 @@ type StarRatingProps = {
  * again when it's the only one lit clears the rating.
  */
 const StarRating = ({ maxRating, rating, size, disabled = false, onClicked }: StarRatingProps): React.JSX.Element => {
+  // Clicking the first star when it's the only one lit clears the rating
+  const clears = (id: number): boolean => rating === 0 && id === 0;
   const choose = (id: number): void => {
-    onClicked?.(rating === 0 && id === 0 ? -1 : id);
+    onClicked?.(clears(id) ? -1 : id);
   };
+  const ratingText = rating < 0 ? 'not rated' : `${rating + 1} out of ${maxRating}`;
 
   const stars = Array.from({ length: maxRating }, (_, index) => (
     <StarIcon
@@ -28,16 +31,17 @@ const StarRating = ({ maxRating, rating, size, disabled = false, onClicked }: St
       size={size}
       disabled={disabled}
       onClicked={choose}
-      label={`Rate ${index + 1} out of ${maxRating}`}
+      label={clears(index) ? 'Clear the rating' : `Rate ${index + 1} out of ${maxRating}`}
     />
   ));
 
   return disabled ? (
-    <div role="img" aria-label={rating < 0 ? 'Not rated' : `Rated ${rating + 1} out of ${maxRating}`}>
+    <div role="img" aria-label={rating < 0 ? 'Not rated' : `Rated ${ratingText}`}>
       {stars}
     </div>
   ) : (
-    <div role="group" aria-label="Rating">
+    // Says the current rating, as the stars themselves only say what they do
+    <div role="group" aria-label={`Rating: ${ratingText}`}>
       {stars}
     </div>
   );
