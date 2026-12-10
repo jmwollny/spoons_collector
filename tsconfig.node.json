@@ -14,6 +14,8 @@
     "noEmit": true,
 
     /* Linting */
+    // Already the default in TypeScript 6; set so it's clear and stays on
+    "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
