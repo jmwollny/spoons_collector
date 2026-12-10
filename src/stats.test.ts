@@ -98,8 +98,9 @@ describe('furthestFlung', () => {
     expect(result?.miles).toBeGreaterThan(150);
   });
 
-  it('needs at least two pubs', () => {
+  it('needs at least three pubs, as two are equally far from their middle', () => {
     expect(furthestFlung([visit(1, '2026-01-01'), visit(1, '2026-02-01')], samplePubsById)).toBeNull();
+    expect(furthestFlung([visit(1, '2026-01-01'), visit(4, '2026-02-01')], samplePubsById)).toBeNull();
   });
 });
 

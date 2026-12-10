@@ -157,7 +157,8 @@ export const furthestFlung = (visits: VisitEntry[], pubsById: Map<number, PubLoc
   const pubs = [...new Set(visits.map((visit) => visit.locationId))]
     .map((pubId) => pubsById.get(pubId))
     .filter((pub): pub is PubLocation => Boolean(pub));
-  if (pubs.length < 2) return null;
+  // With two, both are as far from their middle as each other
+  if (pubs.length < 3) return null;
   const patch = { lat: median(pubs.map((pub) => pub.lat)), lon: median(pubs.map((pub) => pub.lon)) };
   let best: { pub: PubLocation; miles: number } | null = null;
   for (const pub of pubs) {
