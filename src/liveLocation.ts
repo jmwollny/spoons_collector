@@ -27,6 +27,11 @@ const MAX_ACCURACY_METRES = 75;
 // the door doesn't
 export const DWELL_MS = 45_000;
 
+const FEATURE = 'live location';
+// Approximate location is far less accurate than MAX_ACCURACY_METRES, so
+// live location can't work with it alone
+const PRECISE_NEEDED = 'Live location needs your precise location. Allow it for this app in your settings.';
+
 const metresBetween = (a: { lat: number; lon: number }, b: { lat: number; lon: number }): number =>
   distanceMiles(a.lat, a.lon, b.lat, b.lon) * METRES_PER_MILE;
 
@@ -86,7 +91,10 @@ export const useLiveLocation = (enabled: boolean): UseLiveLocationResult => {
           if (status.location !== 'granted') {
             const requested = await Geolocation.requestPermissions({ permissions: ['location'] });
             if (requested.location !== 'granted') {
-              throw { code: 1 };
+              // Android lets the user allow only their approximate location
+              const onlyApproximate = requested.coarseLocation === 'granted';
+              if (!cancelled) setError(onlyApproximate ? PRECISE_NEEDED : friendlyMessage({ code: 1 }, FEATURE));
+              return;
             }
           }
         }
@@ -95,7 +103,7 @@ export const useLiveLocation = (enabled: boolean): UseLiveLocationResult => {
           (reading, watchError) => {
             if (cancelled) return;
             if (watchError || !reading) {
-              setError(friendlyMessage(watchError));
+              setError(friendlyMessage(watchError, FEATURE));
               return;
             }
             setError(null);
@@ -112,7 +120,7 @@ export const useLiveLocation = (enabled: boolean): UseLiveLocationResult => {
           watchId = id;
         }
       } catch (startError) {
-        if (!cancelled) setError(friendlyMessage(startError));
+        if (!cancelled) setError(friendlyMessage(startError, FEATURE));
       }
     };
     void start();

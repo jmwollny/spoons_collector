@@ -8,10 +8,14 @@ const DENIED = ['OS-PLUG-GLOC-0003', 'OS-PLUG-GLOC-0009', 1];
 const SERVICES_OFF = ['OS-PLUG-GLOC-0007', 'OS-PLUG-GLOC-0016', 'OS-PLUG-GLOC-0017', 2];
 const TIMED_OUT = ['OS-PLUG-GLOC-0010', 3];
 
-export const friendlyMessage = (error: unknown): string => {
+/**
+ * A location error as a message fit to show. `feature` is what needed the
+ * location, named in the message when access is blocked.
+ */
+export const friendlyMessage = (error: unknown, feature = 'Near me'): string => {
   const code = (error as { code?: string | number })?.code;
   if (code !== undefined && DENIED.includes(code)) {
-    return 'Location access is blocked. Allow it for this app in your settings to use Near me.';
+    return `Location access is blocked. Allow it for this app in your settings to use ${feature}.`;
   }
   if (code !== undefined && SERVICES_OFF.includes(code)) {
     return "Couldn't find your location. Check location is turned on.";

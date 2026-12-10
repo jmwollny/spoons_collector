@@ -128,6 +128,25 @@ describe('useLiveLocation', () => {
       expect(Geolocation.watchPosition).not.toHaveBeenCalled();
     });
 
+    it('explains that it needs precise location when only approximate is allowed', async () => {
+      vi.mocked(Geolocation.checkPermissions).mockResolvedValue({ location: 'prompt', coarseLocation: 'prompt' });
+      vi.mocked(Geolocation.requestPermissions).mockResolvedValue({ location: 'denied', coarseLocation: 'granted' });
+      const { result } = renderHook(() => useLiveLocation(true));
+      await waitFor(() =>
+        expect(result.current.error).toBe(
+          'Live location needs your precise location. Allow it for this app in your settings.',
+        ),
+      );
+      expect(Geolocation.watchPosition).not.toHaveBeenCalled();
+    });
+
+    it('says live location, not Near me, when access is blocked', async () => {
+      vi.mocked(Geolocation.checkPermissions).mockResolvedValue({ location: 'denied', coarseLocation: 'denied' });
+      vi.mocked(Geolocation.requestPermissions).mockResolvedValue({ location: 'denied', coarseLocation: 'denied' });
+      const { result } = renderHook(() => useLiveLocation(true));
+      await waitFor(() => expect(result.current.error).toMatch(/to use live location\.$/));
+    });
+
     it('pauses while the app is in the background', async () => {
       vi.mocked(Geolocation.checkPermissions).mockResolvedValue({ location: 'granted', coarseLocation: 'granted' });
       renderHook(() => useLiveLocation(true));

@@ -35,4 +35,13 @@ describe('friendlyMessage', () => {
     expect(friendlyMessage(new Error('mystery'))).toBe("Couldn't find your location.");
     expect(friendlyMessage(undefined)).toBe("Couldn't find your location.");
   });
+
+  it('names the feature that needed the location', () => {
+    expect(friendlyMessage({ code: 1 })).toBe(
+      'Location access is blocked. Allow it for this app in your settings to use Near me.',
+    );
+    expect(friendlyMessage({ code: 1 }, 'live location')).toBe(
+      'Location access is blocked. Allow it for this app in your settings to use live location.',
+    );
+  });
 });
