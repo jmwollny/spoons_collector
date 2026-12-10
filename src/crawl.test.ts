@@ -140,6 +140,15 @@ describe('planCrawl', () => {
     );
   });
 
+  it('explains a shortage of pubs without mentioning visits, for other styles', () => {
+    const tooMany = { ...options, stopCount: street.length + 2 };
+    for (const style of ['any', 'rarity'] as const) {
+      expect(() => planCrawl({ ...tooMany, style }, street, new Set())).toThrow(
+        "There aren't enough pubs within reach for a crawl that long.",
+      );
+    }
+  });
+
   it('gives each meal to the first stop reached in its time', () => {
     // An hour or so per stop from 10:00: breakfast, then lunch from noon,
     // then nothing until dinner from 5pm

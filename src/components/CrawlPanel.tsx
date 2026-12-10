@@ -5,7 +5,7 @@ import { crawlScore, stopPoints } from '../crawlScore';
 import { crawlShareText } from '../crawlShare';
 import { shareText } from '../files';
 import type { StreetRouteStatus } from '../hooks/useCrawlSession';
-import { formatDate, formatMiles } from '../utils';
+import { formatDate, formatMiles, plural } from '../utils';
 import { CrawlStopRow } from './crawl/CrawlStopRow';
 import { CrawlCompleteSummary } from './crawl/CrawlCompleteSummary';
 import './Crawl.css';
@@ -98,7 +98,7 @@ export const CrawlPanel = ({
             {formatDate(crawl.date)} · from {crawl.startLabel}
           </p>
           <p className="crawl-panel-summary">
-            {stopCount} pubs · {formatMiles(summary.totalMiles)} {crawl.mode === 'walk' ? 'walk' : 'trip'}{' '}
+            {plural(stopCount, 'pub')} · {formatMiles(summary.totalMiles)} {crawl.mode === 'walk' ? 'walk' : 'trip'}{' '}
             · {formatTime(summary.start)}–{formatArrival(summary.finish)} (
             {formatDuration(summary.durationMinutes)})
             {summary.newCount > 0 && ` · ${summary.newCount} new`}
@@ -118,7 +118,7 @@ export const CrawlPanel = ({
           <button type="button" className="visit-form-close" onClick={onShowRoute}>
             Show route
           </button>
-          <button type="button" className="visit-form-close" onClick={share}>
+          <button type="button" className="visit-form-close" onClick={() => void share()}>
             Share
           </button>
           {!summary.isComplete && (

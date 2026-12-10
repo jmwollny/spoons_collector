@@ -111,8 +111,9 @@ export const travelMinutes = (straightMiles: number, mode: TravelMode): number =
 
 /**
  * The order of `points` that makes the shortest path from `start`, as
- * indexes into `points`. A crawl has at most eight stops, which is few
- * enough to try every order (with the hopeless ones cut short).
+ * indexes into `points`. A crawl has at most MAX_STOPS (10) stops, few
+ * enough to try every order, with the hopeless ones cut short; the worst
+ * case takes a noticeable moment on a slow phone.
  */
 export const shortestOrder = (start: Point, points: Point[]): number[] => {
   let best: number[] = points.map((_, index) => index);
@@ -230,7 +231,11 @@ export const planCrawl = (
   );
   const chosen = choosePubs(candidates, start, wanted, options.style, options.mode);
   if (chosen.length < wanted) {
-    throw new Error("There aren't enough pubs you haven't visited for a crawl that long.");
+    throw new Error(
+      options.style === 'new'
+        ? "There aren't enough pubs you haven't visited for a crawl that long."
+        : "There aren't enough pubs within reach for a crawl that long.",
+    );
   }
 
   const order = shortestOrder(start, chosen).map((index) => chosen[index]);
@@ -324,17 +329,19 @@ export const summariseCrawl = (
   // Titles of the achievements unlocked now
   unlockedNow: string[],
 ): SummariseCrawlResult => {
-  const first = crawl.stops[0];
   const last = crawl.stops[crawl.stops.length - 1];
+  // From setting off, which is before the first arrival unless the crawl
+  // starts at its first pub
+  const start = crawlStartTime(crawl);
   const finish = last.arrive + crawl.stayMinutes;
   const doneIds = new Set(
     crawl.stops.filter((stop) => isStopDone(crawl, stop.pubId, indexedVisits)).map((stop) => stop.pubId),
   );
   return {
     totalMiles: crawl.stops.reduce((sum, stop) => sum + stop.legMiles, 0),
-    start: first.arrive,
+    start,
     finish,
-    durationMinutes: finish - first.arrive,
+    durationMinutes: finish - start,
     newCount: crawl.stops.filter((stop) => stop.wasNew).length,
     doneIds,
     doneCount: doneIds.size,

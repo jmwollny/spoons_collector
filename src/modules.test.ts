@@ -58,6 +58,14 @@ describe('summariseCrawl', () => {
     expect(summary.doneIds).toEqual(new Set([1]));
   });
 
+  it('times a crawl from when it sets off, not the first arrival', () => {
+    // Setting off at 9:45 from a place, reaching the first pub at 10:00
+    const crawl = makeCrawl({ startIsPub: false, startTime: 585 });
+    const summary = summariseCrawl(crawl, {}, []);
+    expect(summary.start).toBe(585);
+    expect(summary.durationMinutes).toBe(725 - 585);
+  });
+
   it('is complete when every stop is visited, with no next stop', () => {
     const visits = { 1: [makeVisit(1, '2026-11-15')], 2: [makeVisit(2, '2026-11-16')] };
     const summary = summariseCrawl(makeCrawl(), visits, []);

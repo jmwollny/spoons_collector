@@ -156,6 +156,13 @@ export const useCrawlSession = ({
     [crawl, isComplete, doneStopIds, pubsById],
   );
 
+  // The same list from render to render, as the achievements are worked out
+  // from it
+  const historyWithCurrent = useMemo(
+    () => (currentAsCompleted ? mergeCrawlHistory(history, [currentAsCompleted]) : history),
+    [history, currentAsCompleted],
+  );
+
   const route = useMemo<CrawlRoute | null>(() => {
     if (!crawl) return null;
     return {
@@ -235,7 +242,7 @@ export const useCrawlSession = ({
     history,
     // The history, with the crawl under way if it's complete, for
     // achievements unlocked by finishing it
-    historyWithCurrent: currentAsCompleted ? mergeCrawlHistory(history, [currentAsCompleted]) : history,
+    historyWithCurrent,
     restoreHistory: (crawls: CompletedCrawl[]): void => setHistory((current) => mergeCrawlHistory(current, crawls)),
     isCrawlMode,
     route,
