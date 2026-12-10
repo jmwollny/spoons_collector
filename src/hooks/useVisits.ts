@@ -43,11 +43,14 @@ export const useVisits = (locations: PubLocation[]): UseVisitsResult => {
   // storage, e.g. if Android cleared the web view's storage
   useEffect(() => {
     loadVisitsCopy()
-      .then((copy) => setVisits((current) => reconcileVisits(current, copy).visits))
-      .catch(() => {
-        // No copy to restore from; local storage is all there is
+      .then((copy) => {
+        setVisits((current) => reconcileVisits(current, copy).visits);
+        setIsCopyLoaded(true);
       })
-      .finally(() => setIsCopyLoaded(true));
+      .catch(() => {
+        // The copy couldn't be read, so it may still hold visits that local
+        // storage lost. Leave it alone this session rather than overwrite it.
+      });
   }, []);
 
   useEffect(() => {

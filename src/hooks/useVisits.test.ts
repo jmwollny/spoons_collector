@@ -109,4 +109,22 @@ describe('useVisits', () => {
     await waitFor(() => expect(result.current.visits).toHaveLength(1));
     expect((await Preferences.get({ key: copyKey })).value).toContain('"locationId":4');
   });
+
+  it("leaves the copy alone if it couldn't be read", async () => {
+    await Preferences.set({ key: copyKey, value: JSON.stringify([makeVisit(4, '2026-11-01')]) });
+    // In a browser, Preferences keeps the copy in local storage under this key
+    const storedCopyKey = `CapacitorStorage.${copyKey}`;
+    const getItem = Storage.prototype.getItem;
+    const failRead = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(function (this: Storage, key) {
+      if (key === storedCopyKey) throw new Error('Storage unavailable');
+      return getItem.call(this, key);
+    });
+    const { result } = renderHook(() => useVisits(samplePubs));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    failRead.mockRestore();
+    act(() => result.current.addVisit(makeVisit(2, '2026-11-15')));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(window.localStorage.getItem(storedCopyKey)).toContain('"locationId":4');
+    expect(window.localStorage.getItem(storedCopyKey)).not.toContain('"locationId":2');
+  });
 });
