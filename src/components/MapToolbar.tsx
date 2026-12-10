@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ActionButton } from './ActionButton';
+import { Emoji } from './Emoji';
 
 type MapToolbarProps = {
   onAddVisit: () => void;
@@ -42,7 +43,7 @@ export const MapToolbar = ({
         disabled={!canPlanCrawl}
         title={canPlanCrawl ? undefined : 'Finish or end this crawl to plan another'}
       >
-        🍺 Plan a crawl
+        <Emoji symbol="🍺" /> Plan a crawl
       </button>
       {children}
     </div>

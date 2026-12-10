@@ -82,7 +82,7 @@ describe('PubFilters', () => {
   it('finds the user, and shows when it is', async () => {
     const props = filterProps();
     const { rerender } = render(<PubFilters {...props} />);
-    await userEvent.click(screen.getByRole('button', { name: '📍 Near me' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Near me' }));
     expect(props.onNearMe).toHaveBeenCalledOnce();
     rerender(<PubFilters {...props} locating={true} />);
     expect(screen.getByRole('button', { name: 'Finding you…' })).toBeDisabled();

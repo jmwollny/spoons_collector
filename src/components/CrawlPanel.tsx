@@ -9,6 +9,7 @@ import { formatDate, formatMiles } from '../utils';
 import { CrawlStopRow } from './crawl/CrawlStopRow';
 import { CrawlCompleteSummary } from './crawl/CrawlCompleteSummary';
 import './Crawl.css';
+import { Emoji } from './Emoji';
 
 type CrawlPanelProps = {
   crawl: Crawl;
@@ -147,7 +148,7 @@ export const CrawlPanel = ({
 
       {summary.warnings.map((warning) => (
         <p key={warning} className="crawl-warning">
-          ⚠️ {warning}
+          <Emoji symbol="⚠️" /> {warning}
         </p>
       ))}
 

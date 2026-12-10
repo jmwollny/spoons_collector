@@ -173,7 +173,7 @@ describe('App', () => {
   it('Near me selects the nearest unvisited pub and sorts by distance', async () => {
     vi.mocked(getCurrentLocation).mockResolvedValue({ lat: 53.96, lon: -1.08 });
     const user = renderApp();
-    await user.click(screen.getByRole('button', { name: '📍 Near me' }));
+    await user.click(screen.getByRole('button', { name: 'Near me' }));
     await waitFor(() => expect(summary()).toHaveTextContent('The Punch Bowl'));
     expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('distance');
     expect(screen.getByRole('combobox', { name: 'Visited or not' })).toHaveValue('unvisited');
@@ -297,7 +297,8 @@ describe('App', () => {
       const user = renderApp();
       expect(tab(/Cards/)).toHaveAttribute('aria-current', 'page');
       await user.click(listCard('The Punch Bowl, York'));
-      await user.click(screen.getByRole('button', { name: '🗺 Map' }));
+      // The viewer's Map button; the tab bar has a Map tab too
+      await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Map' }));
       expect(tab(/Map/)).toHaveAttribute('aria-current', 'page');
       expect(mapCard()).toBeVisible();
       expect(summary()).toHaveTextContent('The Punch Bowl');
@@ -358,7 +359,7 @@ describe('App', () => {
       await user.keyboard('{Escape}');
 
       await user.click(listCard('The Hedley Verity, Leeds'));
-      await user.click(screen.getByRole('button', { name: '🗺 Map' }));
+      await user.click(screen.getByRole('button', { name: 'Map' }));
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       expect(summary()).toHaveTextContent('The Hedley Verity');
     });
@@ -498,7 +499,7 @@ describe('App', () => {
     it('after Near me, the full-size card shows how far away the pub is', async () => {
       vi.mocked(getCurrentLocation).mockResolvedValue({ lat: 53.96, lon: -1.08 });
       const user = renderApp();
-      await user.click(screen.getByRole('button', { name: '📍 Near me' }));
+      await user.click(screen.getByRole('button', { name: 'Near me' }));
       await waitFor(() => expect(summary()).toHaveTextContent('The Punch Bowl'));
       await user.click(listCard('The Punch Bowl, York'));
       const viewer = screen.getByRole('dialog', { name: 'The Punch Bowl' });
@@ -522,7 +523,8 @@ describe('App', () => {
 
       await user.click(screen.getByRole('button', { name: 'Visits (1)' }));
       const history = screen.getByRole('dialog', { name: 'Visits to The Cuthbert Brodrick' });
-      expect(within(history).getByText('🍺 Abbot Ale · 👥 Sam')).toBeInTheDocument();
+      // The emoji are for the eye; screen readers hear "Drink:" and "With:"
+      expect(history.querySelector('.visit-history-extras')).toHaveTextContent('🍺 Drink: Abbot Ale · 👥 With: Sam');
       expect(within(history).getByText('Quiz night')).toBeInTheDocument();
       expect(await within(history).findByRole('button', { name: 'Photo from 15 Nov 2026' })).toBeInTheDocument();
       expect(JSON.parse(window.localStorage.getItem('spoons-collector-v2')!)[0]).toMatchObject({
@@ -539,7 +541,7 @@ describe('App', () => {
       await addVisit(user, 3);
       const stats = screen.getByRole('heading', { name: 'Your stats' }).closest('.card') as HTMLElement;
       expect(within(stats).getByText('Visits', { selector: 'dt' }).nextElementSibling).toHaveTextContent('1');
-      await user.click(within(stats).getByRole('button', { name: '🎉 Year in Spoons' }));
+      await user.click(within(stats).getByRole('button', { name: 'Year in Spoons' }));
       expect(screen.getByRole('article', { name: 'My 2026 in Spoons' })).toBeInTheDocument();
     });
   });

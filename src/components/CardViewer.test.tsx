@@ -34,9 +34,9 @@ describe('CardViewer', () => {
 
   it('flips to the history and back, from the card or the button', async () => {
     const { container } = renderViewer();
-    await userEvent.click(screen.getByRole('button', { name: '↻ History' }));
+    await userEvent.click(screen.getByRole('button', { name: 'History' }));
     expect(card(container)).toHaveClass('is-flipped');
-    await userEvent.click(screen.getByRole('button', { name: '↺ Front' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Front' }));
     expect(card(container)).not.toHaveClass('is-flipped');
     await userEvent.click(card(container));
     expect(card(container)).toHaveClass('is-flipped');
@@ -45,7 +45,7 @@ describe('CardViewer', () => {
   it('offers visits, the map and adding a visit', async () => {
     const props = renderViewer();
     await userEvent.click(screen.getByRole('button', { name: '2 visits' }));
-    await userEvent.click(screen.getByRole('button', { name: '🗺 Map' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Map' }));
     await userEvent.click(screen.getByRole('button', { name: '+ Add visit' }));
     expect(props.onShowVisits).toHaveBeenCalledOnce();
     expect(props.onShowOnMap).toHaveBeenCalledOnce();

@@ -39,7 +39,8 @@ describe('VisitHistory', () => {
   it('shows what was drunk, who with and any notes', () => {
     renderHistory();
     const [first, second] = screen.getAllByRole('listitem');
-    expect(within(first).getByText('🍺 Abbot Ale · 👥 Sam and Alex')).toBeInTheDocument();
+    // The emoji are for the eye; screen readers hear "Drink:" and "With:"
+    expect(first.querySelector('.visit-history-extras')).toHaveTextContent('🍺 Drink: Abbot Ale · 👥 With: Sam and Alex');
     expect(within(first).getByText('Quiz night')).toBeInTheDocument();
     expect(second).not.toHaveTextContent('🍺');
   });

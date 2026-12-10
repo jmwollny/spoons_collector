@@ -1,3 +1,5 @@
+import { Emoji } from '../Emoji';
+
 type CardViewerActionsProps = {
   flipped: boolean;
   onFlip: () => void;
@@ -18,10 +20,10 @@ export const CardViewerActions = ({
 }: CardViewerActionsProps): React.JSX.Element => (
   <div className="card-viewer-actions">
     <button type="button" className="card-viewer-button" onClick={onFlip}>
-      {flipped ? '↺ Front' : '↻ History'}
+      <Emoji symbol={flipped ? '↺' : '↻'} /> {flipped ? 'Front' : 'History'}
     </button>
     <button type="button" className="card-viewer-button" onClick={onShowOnMap}>
-      🗺 Map
+      <Emoji symbol="🗺" /> Map
     </button>
     {visitCount > 0 && (
       <button type="button" className="card-viewer-button" onClick={onShowVisits}>

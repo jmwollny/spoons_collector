@@ -1,5 +1,6 @@
 import type { PubLocation } from '../../types';
 import { usePubPhotoUrl } from '../../pubPhoto';
+import { Emoji } from '../Emoji';
 
 type PubBarInfoProps = {
   pub: PubLocation;
@@ -24,7 +25,9 @@ export const PubBarInfo = ({ pub, visitCount, date }: PubBarInfoProps): React.JS
           <span className="map-pub-bar-rarity">{pub.rarity}</span>
           <span>{pub.city}</span>
           {visitCount > 0 ? (
-            <span className="map-pub-bar-visited">✓ {visitCount > 1 ? `${visitCount} visits` : date}</span>
+            <span className="map-pub-bar-visited">
+              <Emoji symbol="✓" /> {visitCount > 1 ? `${visitCount} visits` : date}
+            </span>
           ) : (
             <span>Not visited</span>
           )}

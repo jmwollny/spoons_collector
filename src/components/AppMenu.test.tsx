@@ -68,7 +68,7 @@ describe('AppMenu: backing up and restoring', () => {
     const { rerender } = render(<AppMenu {...menuProps} backup={controls()} />);
     const button = screen.getByRole('button', { name: 'Menu' });
     expect(button).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByRole('button', { name: '💾 Back up visits' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Back up visits' })).not.toBeInTheDocument();
     await openMenu();
     expect(button).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText(/Last backup/)).toHaveTextContent('never');
@@ -80,54 +80,54 @@ describe('AppMenu: backing up and restoring', () => {
     renderPanel();
     await openMenu();
     await openMenu();
-    expect(screen.queryByRole('button', { name: '💾 Back up visits' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Back up visits' })).not.toBeInTheDocument();
     await openMenu();
     await userEvent.keyboard('{Escape}');
-    expect(screen.queryByRole('button', { name: '💾 Back up visits' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Back up visits' })).not.toBeInTheDocument();
     await openMenu();
     await userEvent.click(document.body);
-    expect(screen.queryByRole('button', { name: '💾 Back up visits' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Back up visits' })).not.toBeInTheDocument();
   });
 
   it('backs up and says how many visits', async () => {
     const props = renderPanel();
-    await choose('💾 Back up visits');
+    await choose('Back up visits');
     expect(props.backup.backUp).toHaveBeenCalledOnce();
     expect(screen.getByRole('status')).toHaveTextContent('Backed up 2 visits.');
   });
 
   it('mentions the crawl when there is one', async () => {
     renderPanel({ crawl: makeCrawl() });
-    await choose('💾 Back up visits');
+    await choose('Back up visits');
     expect(screen.getByRole('status')).toHaveTextContent('Backed up 2 visits and your crawl.');
   });
 
   it('says nothing if the share sheet was closed without saving', async () => {
     renderPanel({ backup: controls({ backUp: vi.fn().mockResolvedValue(false) }) });
-    await choose('💾 Back up visits');
+    await choose('Back up visits');
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('says when a backup fails', async () => {
     renderPanel({ backup: controls({ backUp: vi.fn().mockRejectedValue(new Error('Disk full')) }) });
-    await choose('💾 Back up visits');
+    await choose('Back up visits');
     expect(screen.getByRole('status')).toHaveTextContent("Couldn't save the backup: Disk full");
   });
 
   it("can't back up with nothing to back up", async () => {
     renderPanel({ visits: [] });
     await openMenu();
-    expect(screen.getByRole('button', { name: '💾 Back up visits' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Back up visits' })).toBeDisabled();
   });
 
   it('opens the file picker from Restore', async () => {
     renderPanel();
     const input = screen.getByLabelText<HTMLInputElement>('Backup file');
     const click = vi.spyOn(input, 'click');
-    await choose('📂 Restore from backup');
+    await choose('Restore from backup');
     expect(click).toHaveBeenCalledOnce();
     // The menu closes, leaving the file picker
-    expect(screen.queryByRole('button', { name: '💾 Back up visits' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Back up visits' })).not.toBeInTheDocument();
   });
 
   it('restores new visits from a backup after asking', async () => {
@@ -199,7 +199,7 @@ describe('AppMenu: backing up and restoring', () => {
 
   it('says the photos were backed up too', async () => {
     renderPanel({ visits: [makeVisit(1, '2026-11-01', { hasPhoto: true })] });
-    await choose('💾 Back up visits');
+    await choose('Back up visits');
     expect(screen.getByRole('status')).toHaveTextContent('Backed up 1 visit with photos.');
   });
 
@@ -294,7 +294,7 @@ describe('AppMenu notes', () => {
   it('shows a success note at the top right that goes by itself', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     renderPanel();
-    await choose('💾 Back up visits');
+    await choose('Back up visits');
     expect(screen.getByRole('status')).toHaveTextContent('Backed up 2 visits.');
     act(() => vi.advanceTimersByTime(6000));
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
@@ -303,7 +303,7 @@ describe('AppMenu notes', () => {
   it('keeps an error until dismissed', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     renderPanel({ backup: controls({ backUp: vi.fn().mockRejectedValue(new Error('Disk full')) }) });
-    await choose('💾 Back up visits');
+    await choose('Back up visits');
     act(() => vi.advanceTimersByTime(10000));
     expect(screen.getByRole('status')).toHaveTextContent("Couldn't save the backup: Disk full");
     await userEvent.click(screen.getByRole('button', { name: 'Dismiss backup message' }));

@@ -1,4 +1,5 @@
 import { MAX_STOPS, MIN_STOPS, type CrawlStyle, type TravelMode } from '../../crawl';
+import { Emoji } from '../Emoji';
 
 export type CrawlOptionValues = {
   stopCount: number;
@@ -92,7 +93,7 @@ export const CrawlOptionFields = ({ values, onChange }: CrawlOptionFieldsProps):
         onChange={(event) => onChange({ treasureHunt: event.target.checked })}
       />
       <span>
-        🗝 Treasure hunt
+        <Emoji symbol="🗝" /> Treasure hunt
         <small>Hide the pub names: follow a clue to each one</small>
       </span>
     </label>
@@ -103,7 +104,7 @@ export const CrawlOptionFields = ({ values, onChange }: CrawlOptionFieldsProps):
         onChange={(event) => onChange({ followStreets: event.target.checked })}
       />
       <span>
-        🛣 Follow the streets
+        <Emoji symbol="🛣" /> Follow the streets
         <small>Real routes from openstreetmap.de. Only the pubs' locations are sent, not yours.</small>
       </span>
     </label>

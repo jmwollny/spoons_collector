@@ -1,5 +1,6 @@
 import type { VisitFilter } from '../hooks/usePubFilters';
 import { plural } from '../utils';
+import { Emoji } from './Emoji';
 
 type PubFiltersProps = {
   // How many pubs the search and filters leave
@@ -38,7 +39,13 @@ export const PubFilters = ({
     <div className="collection-toolbar">
       <div className="collection-search-row">
         <button type="button" className="near-me-button" onClick={onNearMe} disabled={locating}>
-          {locating ? 'Finding you…' : '📍 Near me'}
+          {locating ? (
+            'Finding you…'
+          ) : (
+            <>
+              <Emoji symbol="📍" /> Near me
+            </>
+          )}
         </button>
         <input
           type="search"

@@ -41,6 +41,9 @@ describe('StatsPanel', () => {
     expect(fact('Pubs')).toHaveTextContent('3');
     // 3, 1 and 3 stars; the unrated visit doesn't count
     expect(fact('Average')).toHaveTextContent('2.3 ★');
+    // The ★ is hidden from screen readers, which hear words instead
+    expect(within(fact('Average') as HTMLElement).getByText('★')).toHaveAttribute('aria-hidden', 'true');
+    expect(fact('Average')).toHaveTextContent('stars out of 3');
   });
 
   it('shows best year, streak, favourite, most remote and furthest flung', () => {
@@ -55,7 +58,7 @@ describe('StatsPanel', () => {
 
   it('opens the Year in Spoons for the latest year, and closes it', async () => {
     render(<StatsPanel visits={visits} pubsById={samplePubsById} today="2026-11-15" />);
-    await userEvent.click(screen.getByRole('button', { name: '🎉 Year in Spoons' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Year in Spoons' }));
     const card = screen.getByRole('article', { name: 'My 2026 in Spoons' });
     const number = (label: string) => within(card).getByText(label).nextElementSibling;
     expect(number('pubs')).toHaveTextContent('3');
@@ -69,7 +72,7 @@ describe('StatsPanel', () => {
 
   it('switches between years', async () => {
     render(<StatsPanel visits={visits} pubsById={samplePubsById} today="2026-11-15" />);
-    await userEvent.click(screen.getByRole('button', { name: '🎉 Year in Spoons' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Year in Spoons' }));
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Year' }), '2025');
     const card = screen.getByRole('article', { name: 'My 2025 in Spoons' });
     expect(within(card).getByText('pub').nextElementSibling).toHaveTextContent('1');
@@ -82,7 +85,7 @@ describe('StatsPanel', () => {
     vi.mocked(drawYearCard).mockResolvedValue(image);
     vi.mocked(shareFile).mockResolvedValue('shared');
     render(<StatsPanel visits={visits} pubsById={samplePubsById} today="2026-11-15" />);
-    await userEvent.click(screen.getByRole('button', { name: '🎉 Year in Spoons' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Year in Spoons' }));
     await userEvent.click(screen.getByRole('button', { name: 'Share as an image' }));
     expect(drawYearCard).toHaveBeenCalledWith(expect.objectContaining({ year: 2026, pubs: 3 }));
     expect(shareFile).toHaveBeenCalledWith(image, 'year-in-spoons-2026.png', 'My 2026 in Spoons');
@@ -93,7 +96,7 @@ describe('StatsPanel', () => {
     vi.mocked(drawYearCard).mockResolvedValue(new Blob(['png']));
     vi.mocked(shareFile).mockResolvedValueOnce('downloaded').mockRejectedValueOnce(new Error('No apps'));
     render(<StatsPanel visits={visits} pubsById={samplePubsById} today="2026-11-15" />);
-    await userEvent.click(screen.getByRole('button', { name: '🎉 Year in Spoons' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Year in Spoons' }));
     await userEvent.click(screen.getByRole('button', { name: 'Share as an image' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Saved the image to your downloads.');
     await userEvent.click(screen.getByRole('button', { name: 'Share as an image' }));
@@ -103,7 +106,7 @@ describe('StatsPanel', () => {
   it("says so when the image can't be made", async () => {
     vi.mocked(drawYearCard).mockResolvedValue(null);
     render(<StatsPanel visits={visits} pubsById={samplePubsById} today="2026-11-15" />);
-    await userEvent.click(screen.getByRole('button', { name: '🎉 Year in Spoons' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Year in Spoons' }));
     await userEvent.click(screen.getByRole('button', { name: 'Share as an image' }));
     expect(await screen.findByRole('status')).toHaveTextContent("Couldn't make the image on this device.");
     expect(shareFile).not.toHaveBeenCalled();

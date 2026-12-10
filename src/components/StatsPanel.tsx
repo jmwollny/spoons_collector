@@ -14,6 +14,7 @@ import { formatMiles, plural } from '../utils';
 import { MonthChart } from './stats/MonthChart';
 import { YearInSpoons } from './stats/YearInSpoons';
 import './Stats.css';
+import { Emoji } from './Emoji';
 
 type StatsPanelProps = {
   visits: VisitEntry[];
@@ -59,7 +60,16 @@ export const StatsPanel = ({ visits, pubsById, today }: StatsPanelProps): React.
             </div>
             <div>
               <dt>Average</dt>
-              <dd>{stats.averageStars === null ? '–' : `${stats.averageStars.toFixed(1)} ★`}</dd>
+              <dd>
+                {stats.averageStars === null ? (
+                  '–'
+                ) : (
+                  <>
+                    {stats.averageStars.toFixed(1)} <Emoji symbol="★" />
+                    <span className="visually-hidden"> stars out of 3</span>
+                  </>
+                )}
+              </dd>
             </div>
           </dl>
 
@@ -107,7 +117,7 @@ export const StatsPanel = ({ visits, pubsById, today }: StatsPanelProps): React.
           </dl>
 
           <button type="button" className="visit-form-close stats-year-button" onClick={() => setIsYearOpen(true)}>
-            🎉 Year in Spoons
+            <Emoji symbol="🎉" /> Year in Spoons
           </button>
         </>
       )}

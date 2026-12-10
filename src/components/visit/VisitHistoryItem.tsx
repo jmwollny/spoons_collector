@@ -4,6 +4,7 @@ import { formatDate } from '../../utils';
 import { usePhotoUrl } from '../../hooks/usePhotoUrl';
 import StarRating from '../StarRating';
 import { Modal } from '../Modal';
+import { Emoji } from '../Emoji';
 
 type VisitHistoryItemProps = {
   visit: VisitEntry;
@@ -17,10 +18,11 @@ export const VisitHistoryItem = ({ visit, pubName, onEdit, onDelete }: VisitHist
   const photoUrl = usePhotoUrl(visit.id, visit.hasPhoto);
   const [isPhotoOpen, setIsPhotoOpen] = useState(false);
   const date = formatDate(visit.date);
+  // Each with an emoji for the eye and a word for screen readers
   const extras = [
-    visit.drink && `🍺 ${visit.drink}`,
-    visit.company && `👥 ${visit.company}`,
-  ].filter(Boolean);
+    visit.drink && { symbol: '🍺', label: 'Drink:', text: visit.drink },
+    visit.company && { symbol: '👥', label: 'With:', text: visit.company },
+  ].filter((extra) => typeof extra === 'object');
 
   return (
     <li className="visit-history-item">
@@ -38,7 +40,17 @@ export const VisitHistoryItem = ({ visit, pubName, onEdit, onDelete }: VisitHist
         <div className="visit-history-details">
           <strong>{date}</strong>
           <StarRating rating={visit.rating} maxRating={3} disabled={true} size={16} />
-          {extras.length > 0 && <span className="visit-history-extras">{extras.join(' · ')}</span>}
+          {extras.length > 0 && (
+            <span className="visit-history-extras">
+              {extras.map((extra, index) => (
+                <span key={extra.label}>
+                  {index > 0 && ' · '}
+                  <Emoji symbol={extra.symbol} /> <span className="visually-hidden">{extra.label} </span>
+                  {extra.text}
+                </span>
+              ))}
+            </span>
+          )}
           {visit.notes && <p className="visit-history-notes">{visit.notes}</p>}
         </div>
       </div>

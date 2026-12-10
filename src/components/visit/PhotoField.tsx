@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import type { PhotoDraft } from '../../hooks/useVisitEditor';
+import { Emoji } from '../Emoji';
 
 type PhotoFieldProps = {
   photo: PhotoDraft;
@@ -27,7 +28,7 @@ export const PhotoField = ({ photo, savedPhotoUrl, onChoose, onRemove }: PhotoFi
       )}
       <div className="photo-field-actions">
         <label htmlFor={inputId} className="photo-field-choose">
-          📷 {hasPhoto ? 'Change photo' : 'Add photo'}
+          <Emoji symbol="📷" /> {hasPhoto ? 'Change photo' : 'Add photo'}
         </label>
         <input
           id={inputId}

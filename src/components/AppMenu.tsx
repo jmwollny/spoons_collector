@@ -8,6 +8,7 @@ import { useDismiss } from '../hooks/useDismiss';
 import { formatDate } from '../utils';
 import { RestoreConfirmDialog } from './backup/RestoreConfirmDialog';
 import './AppMenu.css';
+import { Emoji } from './Emoji';
 
 type AppMenuProps = {
   visits: VisitEntry[];
@@ -94,16 +95,18 @@ export const AppMenu = (props: AppMenuProps): React.JSX.Element => {
             aria-checked={props.isLiveLocationOn}
             onClick={props.onToggleLiveLocation}
           >
-            <span>📍 Live location</span>
+            <span>
+              <Emoji symbol="📍" /> Live location
+            </span>
             <span className="app-menu-switch-state">{props.isLiveLocationOn ? 'On' : 'Off'}</span>
           </button>
           <p className="app-menu-hint">Spots when you're at a Wetherspoon, while the app is open.</p>
           <hr className="app-menu-divider" />
           <button type="button" onClick={backUp} disabled={visits.length === 0 && !crawl}>
-            💾 Back up visits
+            <Emoji symbol="💾" /> Back up visits
           </button>
           <button type="button" onClick={chooseFile}>
-            📂 Restore from backup
+            <Emoji symbol="📂" /> Restore from backup
           </button>
           <button
             type="button"
@@ -112,7 +115,9 @@ export const AppMenu = (props: AppMenuProps): React.JSX.Element => {
             aria-checked={backup.includePhotos}
             onClick={backup.toggleIncludePhotos}
           >
-            <span>📷 Photos in backups</span>
+            <span>
+              <Emoji symbol="📷" /> Photos in backups
+            </span>
             <span className="app-menu-switch-state">{backup.includePhotos ? 'On' : 'Off'}</span>
           </button>
           <p className="app-menu-hint">Keeps your visit photos safe too. Each adds about 0.3 MB.</p>

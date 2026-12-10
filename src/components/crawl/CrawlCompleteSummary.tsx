@@ -1,4 +1,5 @@
 import { formatMiles } from '../../utils';
+import { Emoji } from '../Emoji';
 
 type CrawlCompleteSummaryProps = {
   pubCount: number;
@@ -20,7 +21,9 @@ export const CrawlCompleteSummary = ({
   onFinish,
 }: CrawlCompleteSummaryProps): React.JSX.Element => (
   <div className="crawl-complete" role="status">
-    <p className="crawl-complete-title">🎉 Crawl complete! {score} points</p>
+    <p className="crawl-complete-title">
+      <Emoji symbol="🎉" /> Crawl complete! {score} points
+    </p>
     <dl className="crawl-complete-stats">
       <div>
         <dt>Pubs</dt>
@@ -37,7 +40,7 @@ export const CrawlCompleteSummary = ({
     </dl>
     {newAchievements.length > 0 && (
       <p className="crawl-complete-achievements">
-        🏅 Unlocked: <strong>{newAchievements.join(', ')}</strong>
+        <Emoji symbol="🏅" /> Unlocked: <strong>{newAchievements.join(', ')}</strong>
       </p>
     )}
     <button type="button" className="crawl-finish-button" onClick={onFinish}>

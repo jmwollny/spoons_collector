@@ -31,13 +31,14 @@ describe('SelectedPubBar', () => {
     const { rerender } = render(
       <SelectedPubBar pub={leeds2} visitCount={1} date="14 Nov 2026" trail={makeTrail()} onOpen={vi.fn()} />,
     );
-    expect(screen.getByText('✓ 14 Nov 2026')).toBeInTheDocument();
+    const visited = (): Element => document.querySelector('.map-pub-bar-visited')!;
+    expect(visited()).toHaveTextContent('✓ 14 Nov 2026');
     // No photo for this pub
     expect(screen.getByRole('button', { name: /Open the card/ }).querySelector('img')).toBeNull();
     rerender(
       <SelectedPubBar pub={leeds2} visitCount={3} date="14 Nov 2026" trail={makeTrail()} onOpen={vi.fn()} />,
     );
-    expect(screen.getByText('✓ 3 visits')).toBeInTheDocument();
+    expect(visited()).toHaveTextContent('✓ 3 visits');
   });
 
   it('opens the full-size card when tapped', async () => {
