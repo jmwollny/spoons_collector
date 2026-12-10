@@ -1,5 +1,5 @@
 import type { PubLocation } from '../types';
-import type { PubVisitStats } from '../hooks/useVisits';
+import type { PubVisitStats } from '../visits';
 import type { PubTrail } from '../trail';
 import SpoonCard from './SpoonCard';
 import { TrailNav } from './TrailNav';

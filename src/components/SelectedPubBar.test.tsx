@@ -49,7 +49,7 @@ describe('SelectedPubBar', () => {
 
   it('steps with ‹ and ›', async () => {
     const props = renderBar({ trail: makeTrail({ previous: trailStep(leeds2) }) });
-    await userEvent.click(screen.getByRole('button', { name: 'Next: The Hedley Verity, Leeds' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Next: The Hedley Verity, Leeds, / }));
     await userEvent.click(screen.getByRole('button', { name: 'Back to The Hedley Verity' }));
     expect(props.trail.goNext).toHaveBeenCalledOnce();
     expect(props.trail.goPrevious).toHaveBeenCalledOnce();

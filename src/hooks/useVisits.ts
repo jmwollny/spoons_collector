@@ -1,18 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { PubLocation, VisitDetails, VisitEntry } from '../types';
 import { deletePhoto } from '../photos';
-import { formatDate } from '../utils';
 import { mergeVisits } from '../backup';
-import { loadVisits, loadVisitsCopy, reconcileVisits, saveVisitsCopy, storageKey } from '../visits';
-
-/** A pub's visits at a glance */
-export type PubVisitStats = {
-  count: number;
-  // The latest visit's rating, or -1 if never visited
-  rating: number;
-  // The latest visit's date, formatted for display
-  date: string | null;
-};
+import {
+  loadVisits,
+  loadVisitsCopy,
+  pubVisitStats,
+  reconcileVisits,
+  saveVisitsCopy,
+  storageKey,
+  type PubVisitStats,
+} from '../visits';
 
 export type UseVisitsResult = {
   visits: VisitEntry[];
@@ -84,14 +82,7 @@ export const useVisits = (locations: PubLocation[]): UseVisitsResult => {
     return byPub;
   }, [visits]);
 
-  const statsFor = (pubId: number): PubVisitStats => {
-    const latest = indexedVisits[pubId]?.[0];
-    return {
-      count: indexedVisits[pubId]?.length ?? 0,
-      rating: latest?.rating ?? -1,
-      date: latest ? formatDate(latest.date) : null,
-    };
-  };
+  const statsFor = (pubId: number): PubVisitStats => pubVisitStats(indexedVisits[pubId] ?? []);
 
   const addVisit = (visit: VisitEntry): void => setVisits((current) => [visit, ...current]);
 

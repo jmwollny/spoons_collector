@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { legacyStorageKey, loadVisits, reconcileVisits, storageKey, unreadableKey } from './visits';
+import { legacyStorageKey, loadVisits, pubVisitStats, reconcileVisits, storageKey, unreadableKey } from './visits';
 import { makePub, makeVisit } from './test/pubs';
 
 const storageWith = (items: Record<string, unknown>) => {
@@ -97,5 +97,16 @@ describe('reconcileVisits', () => {
 
   it('copes with no second copy yet', () => {
     expect(reconcileVisits(visits, null)).toEqual({ visits, addedCount: 0 });
+  });
+});
+
+describe('pubVisitStats', () => {
+  it("counts a pub's visits, with the latest one's rating and date", () => {
+    const visits = [makeVisit(1783, '2026-11-14', { rating: 2 }), makeVisit(1783, '2026-10-01', { rating: 0 })];
+    expect(pubVisitStats(visits)).toEqual({ count: 2, rating: 2, date: '14 Nov 2026' });
+  });
+
+  it('is empty for a pub never visited', () => {
+    expect(pubVisitStats([])).toEqual({ count: 0, rating: -1, date: null });
   });
 });

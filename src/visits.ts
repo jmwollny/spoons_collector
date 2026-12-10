@@ -1,6 +1,7 @@
 import { Preferences } from '@capacitor/preferences';
 import type { PubLocation, VisitEntry } from './types';
 import { isVisitEntry, mergeVisits } from './backup';
+import { formatDate } from './utils';
 
 // v1 recorded visits against OSM ids; v2 records them against Wetherspoon ids
 export const storageKey = 'spoons-collector-v2';
@@ -91,4 +92,23 @@ export const reconcileVisits = (local: VisitEntry[], copy: VisitEntry[] | null):
   if (!copy) return { visits: local, addedCount: 0 };
   const { visits, addedCount } = mergeVisits(local, copy);
   return { visits, addedCount };
+};
+
+/** A pub's visits at a glance */
+export type PubVisitStats = {
+  count: number;
+  // The latest visit's rating, or -1 if never visited
+  rating: number;
+  // The latest visit's date, formatted for display
+  date: string | null;
+};
+
+/** How many visits, and the latest one's rating and date, from a pub's visits (newest first) */
+export const pubVisitStats = (visits: VisitEntry[]): PubVisitStats => {
+  const latest = visits[0];
+  return {
+    count: visits.length,
+    rating: latest?.rating ?? -1,
+    date: latest ? formatDate(latest.date) : null,
+  };
 };

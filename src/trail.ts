@@ -1,5 +1,5 @@
 import type { PubLocation } from './types';
-import { distanceMiles } from './utils';
+import { distanceMiles, formatMiles } from './utils';
 
 export type TrailStep = {
   pub: PubLocation;
@@ -63,3 +63,23 @@ export const crawlTrail = (
     goPrevious: () => previous && select(previous.pub.id),
   };
 };
+
+// e.g. "Stop 3: Beckett's Bank" on a crawl, otherwise just the name
+const describeStep = (step: TrailStep): string =>
+  step.stopNumber ? `Stop ${step.stopNumber}: ${step.pub.name}` : step.pub.name;
+
+/** What Previous does, for screen readers (and with ← for a tooltip) */
+export const previousLabel = (trail: PubTrail): string =>
+  trail.previous ? `Back to ${describeStep(trail.previous)}` : 'No previous pub';
+
+/** What Next does, for screen readers */
+export const nextLabel = (trail: PubTrail): string =>
+  trail.next
+    ? `Next: ${describeStep(trail.next)}, ${trail.next.pub.city}, ${formatMiles(trail.next.miles)} away`
+    : trail.mode === 'crawl'
+      ? 'Last stop on the crawl'
+      : 'No more pubs nearby';
+
+/** Next's tooltip: shorter, with its key */
+export const nextTooltip = (trail: PubTrail): string | undefined =>
+  trail.next ? `Next: ${describeStep(trail.next)} · ${formatMiles(trail.next.miles)} (→)` : undefined;

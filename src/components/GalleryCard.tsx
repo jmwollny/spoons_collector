@@ -1,5 +1,5 @@
 import type { PubLocation, VisitEntry } from '../types';
-import { formatDate } from '../utils';
+import { pubVisitStats } from '../visits';
 import SpoonCard from './SpoonCard';
 import { usePubPhotoUrl } from '../hooks/usePubPhotoUrl';
 
@@ -15,7 +15,7 @@ type GalleryCardProps = {
 
 /** One pub in the list, as a card that opens full size when clicked */
 export const GalleryCard = ({ pub, visits, isSelected, distanceMiles, onOpen }: GalleryCardProps): React.JSX.Element => {
-  const latest = visits[0];
+  const stats = pubVisitStats(visits);
   const photoUrl = usePubPhotoUrl(pub);
   return (
     <div className="gallery-card-wrapper">
@@ -30,15 +30,15 @@ export const GalleryCard = ({ pub, visits, isSelected, distanceMiles, onOpen }: 
           city={pub.city}
           region={pub.region}
           rarity={pub.rarity}
-          rating={latest?.rating ?? -1}
+          rating={stats.rating}
           history={pub.history}
           historyId={pub.historyId}
-          visited={visits.length > 0}
-          visitCount={visits.length}
+          visited={stats.count > 0}
+          visitCount={stats.count}
           photoUrl={photoUrl}
           size="medium"
           selected={isSelected}
-          date={latest ? formatDate(latest.date) : null}
+          date={stats.date}
           distanceMiles={distanceMiles}
           nearestMiles={pub.nearestNeighborMiles}
           secondMiles={pub.secondNeighborMiles}

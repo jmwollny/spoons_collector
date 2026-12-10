@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { PubLocation } from '../types';
-import type { PubTrail } from '../trail';
+import { nextLabel, previousLabel, type PubTrail } from '../trail';
 import { useSwipe } from '../hooks/useSwipe';
 import SpoonCard from './SpoonCard';
 import { PubBarInfo } from './sheet/PubBarInfo';
@@ -42,12 +42,6 @@ export const SelectedPubBar = ({ pub, visitCount, date, trail, onOpen }: Selecte
     if (!wasSwipe()) onOpen();
   };
 
-  const nextLabel = trail.next
-    ? `Next: ${trail.next.pub.name}, ${trail.next.pub.city}`
-    : trail.mode === 'crawl'
-      ? 'Last stop on the crawl'
-      : 'No more pubs nearby';
-
   return (
     <div
       className={`map-pub-sheet rarity-${pub.rarity.toLowerCase()} ${isOpen ? 'is-open' : ''}`}
@@ -67,7 +61,7 @@ export const SelectedPubBar = ({ pub, visitCount, date, trail, onOpen }: Selecte
           className="map-pub-bar-step"
           onClick={trail.goPrevious}
           disabled={!trail.previous}
-          aria-label={trail.previous ? `Back to ${trail.previous.pub.name}` : 'No previous pub'}
+          aria-label={previousLabel(trail)}
         >
           ‹
         </button>
@@ -86,7 +80,7 @@ export const SelectedPubBar = ({ pub, visitCount, date, trail, onOpen }: Selecte
           className="map-pub-bar-step"
           onClick={trail.goNext}
           disabled={!trail.next}
-          aria-label={nextLabel}
+          aria-label={nextLabel(trail)}
         >
           ›
         </button>
