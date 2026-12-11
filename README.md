@@ -74,9 +74,9 @@ npm run apk -- --own   # your own copy, with the pub photos included
 
 Publishing a new version:
 
-1. Bump `versionCode` and `versionName` in `android/app/build.gradle`.
-2. Run `npm run apk`, then commit and push.
-3. Run the `gh release create v…` command it prints. Installed copies of the app then say the new version is out.
+1. On a branch, bump `versionCode` and `versionName` in `android/app/build.gradle` and add the version's notes to [RELEASING.md](RELEASING.md#release-notes).
+2. Open a pull request and merge it into `master`.
+3. On `master`, run `npm run apk`, then the `gh release create v…` command it prints. Installed copies of the app then say the new version is out.
 
 [RELEASING.md](RELEASING.md) has the details, including the signing key.
 
