@@ -13,6 +13,11 @@ skill; the rules below are specific to this project and take precedence.
 - `npm test`: Vitest + React Testing Library + `@testing-library/user-event`
 - `npm run build`: type-check and build
 
+## Git
+
+- Make changes on a branch and open a pull request against `master`; don't
+  commit straight to `master`.
+
 ## Layout
 
 - Components in `src/components/`, with feature sub-folders (`card/`,
