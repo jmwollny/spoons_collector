@@ -95,6 +95,10 @@ show "Version 1.2 of Spoons Collector is out" if it's newer than
 themselves, with a link to the release. So the tag must match the
 `versionName`, or the notice is wrong or never shows.
 
+Add the new version's notes to [Release notes](#release-notes) below,
+written for the people who use the app, and use the same text on GitHub:
+`gh release edit v1.2 --notes-file notes.md`.
+
 ## Installing
 
 With the phone connected (USB or wireless debugging):
@@ -127,3 +131,47 @@ npx capacitor-assets generate --android --assetPath resources \
   --splashBackgroundColor '#1d4ed8' --splashBackgroundColorDark '#0f172a'
 git checkout android/app/src/main/AndroidManifest.xml  # the tool reformats it
 ```
+
+## Release notes
+
+Newest first.
+
+### 1.4 (11 December 2026)
+
+Lots of bug fixes, a safer way of storing your visits, and better support for screen readers.
+
+#### What's new
+- The header shows the app's name over a mosaic of pub photos, and the ☰ menu opens over the page.
+- The selected pub's summary stays on one line above the map.
+
+#### Your visits are safer
+- The app starts up even if your saved visits can't be read. It no longer overwrites your backup copy when that copy can't be read either.
+- Restoring a backup no longer undoes visits you added while the restore was running, and no longer adds the same visit twice.
+- A backup tells you if it had to leave out photos it couldn't read.
+- A visit is saved to the pub you picked in the Add visit form, even if the list is filtered so that pub isn't showing.
+- Changing only a visit's notes, drink, company or photo now counts as an edit.
+
+#### Crawls and live location
+- If you join a crawl someone has shared, it starts from today, so your earlier visits don't tick off its stops.
+- Closing the crawl planner while it's still finding where you are no longer starts the crawl.
+- An inaccurate location reading no longer stops you arriving at a pub.
+- Live location explains that it needs precise location. When you turn it off, it forgets your position.
+- Crawl messages are clearer: "1 pub", not "1 pubs".
+
+#### Photos and cards
+- A photo that fails to load no longer hides the next pub's photo.
+- Clues say "An epic" rather than "A epic", and they hide pub names with accented letters too.
+- Pubs with no known distance sort to the end of the list.
+- "Furthest flung" waits until you've visited at least three pubs.
+- Your favourite pub must be one you've visited at least twice. When two drinks are tied for favourite, the one you drank most recently wins.
+
+#### Screen readers and the keyboard
+- Dialogs move focus inside when they open, keep it there while open and hand it back when they close.
+- Rating stars are proper buttons that say what they do.
+- Buttons that appear more than once say which pub or visit they're for.
+- Screen readers skip emoji and symbols, and they can read the month chart and the progress bars.
+
+#### Other fixes
+- The app tries again the same day to check for updates if it was offline the first time.
+- The map is faster with lots of pubs on it.
+- The Android app no longer crashes when it's opened from a broken link.
