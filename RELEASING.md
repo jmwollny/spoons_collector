@@ -83,6 +83,11 @@ Either way, the ☰ menu credits the photos and histories to J D Wetherspoon plc
 
 ## Publishing a release
 
+Bump the version and add its notes to [Release notes](#release-notes)
+below on a branch, and merge them into `master` through a pull request.
+Then build the APK from `master`, so the release is tagged on the merged
+commit.
+
 Put the shareable APK on GitHub as a release, tagged `v` and the
 `versionName`, e.g. `v1.2`:
 
@@ -95,9 +100,8 @@ show "Version 1.2 of Spoons Collector is out" if it's newer than
 themselves, with a link to the release. So the tag must match the
 `versionName`, or the notice is wrong or never shows.
 
-Add the new version's notes to [Release notes](#release-notes) below,
-written for the people who use the app, and use the same text on GitHub:
-`gh release edit v1.2 --notes-file notes.md`.
+Write the notes for the people who use the app, and use the same text on
+GitHub: `gh release edit v1.2 --notes-file notes.md`.
 
 ## Installing
 
